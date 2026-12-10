@@ -28,6 +28,15 @@ Generic skills required for pharmacy
             </div>
         </div>
     </a>
+    
+    <a href="{{ "/courses/pha/T/skills/percent_concentration" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>Percentage Concentration</h3>
+                <p>Calculating with concentrations that are %w/w, %w/v, and %v/v</p>
+            </div>
+        </div>
+    </a>
 
 </div>
 
