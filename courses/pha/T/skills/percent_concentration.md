@@ -6,7 +6,7 @@ title: Pharmacy Percentages
 # Percentages for drug concentrations
 
 <div class="instructions" markdown=1>
-Notes coming soon
+{% include qguides/pha/percentage_concentrations.html %}
 </div>
 
 <section class="revision-container" aria-labelledby="revision-heading">
