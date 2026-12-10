@@ -40,7 +40,7 @@ Generic skills required for pharmacy
 
 </div>
 
-## Practice Assessments
+## Practice Assessment Style Questions
 
 ### Year 1
 
