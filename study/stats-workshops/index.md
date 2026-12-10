@@ -50,25 +50,67 @@ Many of the workshops will make use of the following dataset, which can be downl
 
 ## The Guides
 
+<h3> Loading and Setting Up Data </h3>
+
 <div class="card-menu">
 
-    <a href="{{ "/study/stats-workshops/setup" | relative_url }}" class="card">
+    <a href="{{ "/study/stats-workshops/setup/guide?tool=jamovi" | relative_url }}" class="card">
         <div class="card-content">
             <div class="card-text">
-                <h3>Loading and Setting Up Data</h3>
-                <p>How to load data into the software and set the variable types</p>
+                <h3>jamovi</h3>
+            </div>
+        </div>
+    </a>
+    <a href="{{ "/study/stats-workshops/setup/guide?tool=r" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>R Studio</h3>
+            </div>
+        </div>
+    </a>
+    <a href="{{ "/study/stats-workshops/setup/guide?tool=spss" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>SPSS</h3>
+            </div>
+        </div>
+    </a>
+</div>
+
+---
+
+<h3> Summarising Data </h3>
+
+Generating descriptive summary statistics and charts
+
+<div class="card-menu">
+    
+    <a href="{{ "/study/stats-workshops/descriptive/guide?tool=jamovi" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>jamovi</h3>
+            </div>
+        </div>
+    </a>
+    <a href="{{ "/study/stats-workshops/descriptive/guide?tool=r" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>R Studio</h3>
+            </div>
+        </div>
+    </a>
+    <a href="{{ "/study/stats-workshops/descriptive/guide?tool=jamovi" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>SPSS</h3>
             </div>
         </div>
     </a>
     
-    <a href="{{ "/study/stats-workshops/descriptive" | relative_url }}" class="card">
-        <div class="card-content">
-            <div class="card-text">
-                <h3>Descriptive Statistics</h3>
-                <p>Generating descriptive summary statistics and charts</p>
-            </div>
-        </div>
-    </a>
+    
+</div>
+
+<div class="card-menu">
 
     <a href="{{ "/study/stats-workshops/normality" | relative_url }}" class="card">
         <div class="card-content">

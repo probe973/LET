@@ -4,6 +4,12 @@
 {%- if defaultcss == 1 or defaultcss == "1" -%}
     <link rel="stylesheet" href="{{ "/assets/css/style.css" | relative_url }}">
     <link rel="icon" type="image/png" href="{{ "/assets/images/favicon.ico" | relative_url }}">
+
+{%- elsif defaultcss == 2 or defaultcss == "2" -%}
+    <link rel="stylesheet" href="{{ "/assets/css/style.css" | relative_url }}">
+    <link rel="stylesheet" href="{{ "/assets/css/code.css" | relative_url }}">
+    <link rel="icon" type="image/png" href="{{ "/assets/images/favicon.ico" | relative_url }}">
+
 {%- endif -%}
 
 

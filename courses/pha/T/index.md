@@ -5,9 +5,35 @@ title: Technicians Home
 
 # Pharmacy Calculations for Pharmacy Technicians
 
-### Practice Assessments
+## Skills Resources
 
-#### Year 1
+Generic skills required for pharmacy
+
+<div class="card-menu">
+
+    <a href="{{ "/courses/pha/T/skills/percentages" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>Percentages</h3>
+                <p>Finding percetages of, increasing and decreasing by a percentage, and writing fractions as percentages</p>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ "/courses/pha/T/skills/conversions" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>Metric Conversions</h3>
+                <p>Converting between different metric units, e.g. grams to micrograms</p>
+            </div>
+        </div>
+    </a>
+
+</div>
+
+## Practice Assessments
+
+### Year 1
 
 <div class="card-menu">
 

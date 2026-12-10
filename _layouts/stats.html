@@ -45,6 +45,27 @@
   
     </footer>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const params = new URLSearchParams(window.location.search);
+  const rawTool = (params.get("tool") || "").trim().toLowerCase();
+  const labels = { r: "R Studio", jamovi: "jamovi", spss: "SPSS" };
+  const validTool = Object.prototype.hasOwnProperty.call(labels, rawTool) ? rawTool : "";
+
+  document.querySelectorAll("[data-tool]").forEach(function (el) {
+    const blockTool = (el.getAttribute("data-tool") || "").trim().toLowerCase();
+    el.hidden = Boolean(validTool) && blockTool !== validTool;
+  });
+
+  const status = document.getElementById("tool-status");
+  if (status) {
+    status.textContent = validTool
+      ? "Showing " + labels[validTool] + " instructions."
+      : "Showing instructions for all tools: jamovi, R Studio, and SPSS.";
+  }
+});
+</script>
+
 
 </body>
 </html>
