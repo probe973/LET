@@ -5,6 +5,8 @@ title: Technicians Home
 
 # Pharmacy Calculations for Pharmacy Technicians
 
+Please note that these resources are under construction still
+
 ## Skills Resources
 
 Generic skills required for pharmacy
