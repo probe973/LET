@@ -80,9 +80,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Draw all MathJax equations ONCE after all questions are rendered
+        //if (window.MathJax) {
+        //    MathJax.typesetPromise([container]);
+        //}
+        
         if (window.MathJax) {
-            MathJax.typesetPromise([container]);
+            if (typeof MathJax.typesetPromise === 'function') {
+                MathJax.typesetPromise([container]);
+            } else if (MathJax.startup && MathJax.startup.promise) {
+                MathJax.startup.promise.then(() => {
+                    if (typeof MathJax.typesetPromise === 'function') {
+                        MathJax.typesetPromise([container]);
+                    }
+                });
+            }
         }
+        
     }
 
     function renderQuestionHTML(q, i) {
