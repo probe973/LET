@@ -8,6 +8,10 @@ interactive: 0
 
 **If you prefer these questions as a printable document, use one of the buttons before the test questions. You can also get your answers as a PDF after you complete.**
 
+Useful formula
+
+$$\text{BSA} = \sqrt{\frac{\text{height(cm)} \times \text{weight(kg)}}{3600}}$$
+
 <div class="main-content-area">
     {% include pha/js-generated-test-mode.html folder="pt-lev6" %}
 </div>
