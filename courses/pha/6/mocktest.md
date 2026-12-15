@@ -10,7 +10,7 @@ interactive: 0
 
 Useful formula
 
-$$\text{BSA} = \sqrt{\frac{\text{height(cm)} \times \text{weight(kg)}}{3600}}$$
+$$\text{BSA(m}^2 \text{)} = \sqrt{\frac{\text{height(cm)} \times \text{weight(kg)}}{3600}}$$
 
 <div class="main-content-area">
     {% include pha/js-generated-test-mode.html folder="pt-lev6" %}
