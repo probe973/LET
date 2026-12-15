@@ -16,7 +16,17 @@ function roundToNearestIncrement(value, increment) {
     return roundTo(Math.round(value / increment) * increment, 2);
 }
 
+function pickSteppedValue(minVal, maxVal, step) {
+    const steps = Math.max(0, Math.floor((maxVal - minVal) / step));
+    const idx = getRandomInt(0, steps);
+    const stepStr = String(step);
+    const decimals = stepStr.includes('.') ? stepStr.split('.')[1].length : 0;
+    return roundTo(minVal + idx * step, decimals);
+}
 
+function pickRandomItem(items) {
+    return items[getRandomInt(0, items.length - 1)];
+}
 
 window.CurrentTestGenerators = [];
 
@@ -2415,3 +2425,1475 @@ function generateReducingDoseQuestion() {
 }
 
 window.CurrentTestGenerators.push(generateReducingDoseQuestion);
+
+
+function generateRenalDosingQuestion(q_id, roundToDecimalPlaces) {
+    const schedules = [
+        {
+            routeText: 'IV infusion',
+            askTotalDaily: true,
+            bands: [
+                { label: '>50', minExclusive: 50, maxInclusive: Infinity, doseMg: 20, freq: 'BD', perDay: 2, avoid: false },
+                { label: '25-50', minExclusive: 25, maxInclusive: 50, doseMg: 20, freq: 'OD', perDay: 1, avoid: false },
+                { label: '10-24', minExclusive: 10, maxInclusive: 24, doseMg: 10, freq: 'OD', perDay: 1, avoid: false },
+                { label: '<10', minExclusive: 5, maxInclusive: 10, doseMg: 5, freq: 'OD', perDay: 1, avoid: false },
+                { label: '<5', minExclusive: -Infinity, maxInclusive: 5, doseMg: 0, freq: 'Avoid', perDay: 0, avoid: true }
+            ]
+        },
+        {
+            routeText: 'oral tablets',
+            askTotalDaily: true,
+            bands: [
+                { label: '>50', minExclusive: 50, maxInclusive: Infinity, doseMg: 500, freq: 'BD', perDay: 2, avoid: false },
+                { label: '25-50', minExclusive: 25, maxInclusive: 50, doseMg: 250, freq: 'BD', perDay: 2, avoid: false },
+                { label: '10-24', minExclusive: 10, maxInclusive: 24, doseMg: 250, freq: 'OD', perDay: 1, avoid: false },
+                { label: '<10', minExclusive: -Infinity, maxInclusive: 10, doseMg: 125, freq: 'OD', perDay: 1, avoid: false }
+            ]
+        },
+        {
+            routeText: 'IV infusion',
+            askTotalDaily: false,
+            bands: [
+                { label: '>60', minExclusive: 60, maxInclusive: Infinity, doseMg: 100, freq: 'TDS', perDay: 3, avoid: false },
+                { label: '30-60', minExclusive: 30, maxInclusive: 60, doseMg: 100, freq: 'BD', perDay: 2, avoid: false },
+                { label: '10-29', minExclusive: 10, maxInclusive: 29, doseMg: 100, freq: 'OD', perDay: 1, avoid: false },
+                { label: '<10', minExclusive: -Infinity, maxInclusive: 10, doseMg: 50, freq: 'OD', perDay: 1, avoid: false }
+            ]
+        }
+    ];
+
+    const sexProfiles = [
+        { sex: 'male', constant: 1.23, formulaConstLabel: '1.23', pronoun: 'his', subject: 'He' },
+        { sex: 'female', constant: 1.04, formulaConstLabel: '1.04', pronoun: 'her', subject: 'She' }
+    ];
+
+    function matchBand(crcl, bands) {
+        for (let i = 0; i < bands.length; i++) {
+            const b = bands[i];
+            if (crcl > b.minExclusive && crcl <= b.maxInclusive) {
+                return b;
+            }
+        }
+        return bands[bands.length - 1];
+    }
+
+    let schedule, sexProfile, age, weightKg, creatinine, crclExact, crclDisplay, band, answerValue;
+
+    while (true) {
+        schedule = schedules[getRandomInt(0, schedules.length - 1)];
+        sexProfile = sexProfiles[getRandomInt(0, sexProfiles.length - 1)];
+        age = getRandomInt(38, 89);
+        weightKg = getRandomInt(45, 96);
+        creatinine = getRandomInt(65, 950);
+
+        const ageFactor = 140 - age;
+        crclExact = (sexProfile.constant * ageFactor * weightKg) / creatinine;
+
+        if (!Number.isFinite(crclExact) || crclExact <= 0.5 || crclExact > 160) {
+            continue;
+        }
+
+        band = matchBand(crclExact, schedule.bands);
+
+        // Keep "Avoid" rare (~8%) so standard dosing questions remain the main focus
+        if (band.avoid && Math.random() >= 0.08) {
+            continue;
+        }
+
+        crclDisplay = roundTo(crclExact, 3);
+        answerValue = band.avoid
+            ? 0
+            : (schedule.askTotalDaily ? roundTo(band.doseMg * band.perDay, 2) : band.doseMg);
+
+        break;
+    }
+
+    const ageMinus = 140 - age;
+    const numeratorProd = roundTo(sexProfile.constant * ageMinus * weightKg, 3);
+    const formattedCrcl = crclDisplay.toString();
+    const formattedCreatinine = formatNumberWithCommas(creatinine);
+
+    const tableRows = schedule.bands
+        .map(
+            b =>
+                `<tr><td style='border:1px solid #ccc; padding:8px;'>${b.label}</td>` +
+                `<td style='border:1px solid #ccc; padding:8px;'>${b.avoid ? 'Avoid' : `${b.doseMg} mg ${b.freq}`}</td></tr>`
+        )
+        .join('');
+
+    const tableHtml =
+        `<table style='width:100%; border:1px solid #ccc; border-collapse:collapse;'>` +
+        `<tr><th style='border:1px solid #ccc; padding:8px;'>CrCl (mL/min)</th>` +
+        `<th style='border:1px solid #ccc; padding:8px;'>Dosage</th></tr>` +
+        `${tableRows}` +
+        `</table>`;
+
+    const askSentence = schedule.askTotalDaily
+        ? `What total daily dose (in milligrams) is most appropriate for ${sexProfile.sex === 'male' ? 'him' : 'her'} given that ${sexProfile.pronoun} creatinine level is ${formattedCreatinine} micromol/L? Give your answer as a whole number.`
+        : `What single dose (in milligrams) is most appropriate for ${sexProfile.sex === 'male' ? 'him' : 'her'} given that ${sexProfile.pronoun} creatinine level is ${formattedCreatinine} micromol/L? Give your answer as a whole number.`;
+
+    const question =
+        `A ${age}-year-old ${sexProfile.sex} has an ideal body weight (IBW) of ${weightKg} kg. ` +
+        `${sexProfile.subject} is prescribed a drug which is principally renally excreted and is given by ${schedule.routeText}. ` +
+        `The dose recommendations are as follows: <br /><br />` +
+        `${tableHtml}<br />` +
+        `$$\\text{CrCl (ml/min)}=\\frac{${sexProfile.formulaConstLabel} \\times (140-\\text{age}) \\times \\text{weight (kg)}}{\\text{Serum creatinine (micromol/L)}}$$ <br />` +
+        `${askSentence}`;
+
+    const freqNote =
+        band.freq === 'BD'
+            ? ' (Twice Daily)'
+            : band.freq === 'OD'
+                ? ' (Once Daily)'
+                : band.freq === 'TDS'
+                    ? ' (Three Times Daily)'
+                    : '';
+
+    const step3Text = band.avoid
+        ? `The table advises to **Avoid** in this range (enter **0** if a numeric whole number is required). <br />`
+        : schedule.askTotalDaily
+            ? `${band.doseMg} mg x ${band.perDay} = ${formatNumberWithCommas(answerValue)} mg <br />`
+            : `The recommended single dose is ${formatNumberWithCommas(answerValue)} mg (${band.freq}). <br />`;
+
+    const solution =
+        `**Step 1: Calculate the Creatinine Clearance (CrCl)** <br />` +
+        `Using the formula provided for a ${sexProfile.sex} patient (constant = ${sexProfile.formulaConstLabel}): <br />` +
+        `\\( \\text{CrCl} = \\frac{${sexProfile.formulaConstLabel} \\times (140 - ${age}) \\times ${weightKg}}{${formattedCreatinine}} \\) <br />` +
+        `\\( \\text{CrCl} = \\frac{${sexProfile.formulaConstLabel} \\times ${ageMinus} \\times ${weightKg}}{${formattedCreatinine}} = \\frac{${numeratorProd}}{${formattedCreatinine}} = ${formattedCrcl} \\text{ mL/min} \\) <br />` +
+        `<br />` +
+        `**Step 2: Compare to the dose recommendation table** <br />` +
+        `A CrCl of ${formattedCrcl} mL/min falls into the **${band.label} mL/min** range. <br />` +
+        `The table specifies ${band.avoid ? '**Avoid**' : `a dose of **${band.doseMg} mg ${band.freq}**${freqNote}`}. <br />` +
+        `<br />` +
+        `**Step 3: ${schedule.askTotalDaily ? 'Calculate total daily dose' : 'Identify appropriate single dose'}** <br />` +
+        `${step3Text}` +
+        `<br />` +
+        `**Answer:** ${answerValue}`;
+
+    return {
+        id: q_id,
+        question,
+        answer: answerValue,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateRenalDosingQuestion);
+
+
+function generateTopicalQuantityQuestion(q_id, roundToDecimalPlaces) {
+    const bodyAreas = [
+        { name: 'Face and neck', max2WkOd: 30, rangeLabel: '15 to 30 g' },
+        { name: 'Both hands', max2WkOd: 30, rangeLabel: '15 to 30 g' },
+        { name: 'Scalp', max2WkOd: 30, rangeLabel: '15 to 30 g' },
+        { name: 'Both arms', max2WkOd: 60, rangeLabel: '30 to 60 g' },
+        { name: 'Both legs', max2WkOd: 100, rangeLabel: '100 g' },
+        { name: 'Trunk', max2WkOd: 100, rangeLabel: '100 g' }
+    ];
+
+    const preparations = [
+        { name: 'Betnovate® 0.1% cream', form: 'cream' },
+        { name: 'Betnovate® (betamethasone valerate) ointment', form: 'ointment' },
+        { name: 'Dermovate® ointment', form: 'ointment' },
+        { name: 'Hydrocortisone 1% cream', form: 'cream' },
+        { name: 'Elocon® (mometasone furoate) ointment', form: 'ointment' },
+        { name: 'Eumovate® cream', form: 'cream' },
+        { name: 'Haelan® (fludroxycortide) cream', form: 'cream' },
+        { name: 'Synalar® (fluocinolone acetonide) ointment', form: 'ointment' },
+        { name: 'Modrasone® (alclometasone dipropionate) cream', form: 'cream' },
+        { name: 'Cutivate® (fluticasone propionate) cream', form: 'cream' },
+        { name: 'Locoid® (hydrocortisone butyrate) ointment', form: 'ointment' },
+        { name: 'Propaderm® (beclometasone dipropionate) ointment', form: 'ointment' },
+        { name: 'Diprosone® (betamethasone dipropionate) cream', form: 'cream' },
+        { name: 'Nerisone® (diflucortolone valerate) cream', form: 'cream' }
+    ];
+
+    const frequencies = [
+        { label: 'once daily', shortLabel: 'Once Daily', multiplier: 1 },
+        { label: 'twice daily', shortLabel: 'Twice Daily', multiplier: 2 }
+    ];
+
+    const durationsWeeks = [1, 2, 3, 4, 6, 8];
+
+    function pickDistinctAreas(count) {
+        const pool = bodyAreas.slice();
+        const picked = [];
+        for (let i = 0; i < count && pool.length > 0; i++) {
+            const idx = getRandomInt(0, pool.length - 1);
+            picked.push(pool[idx]);
+            pool.splice(idx, 1);
+        }
+        return picked;
+    }
+
+    function formatAreaList(areas) {
+        if (areas.length === 1) return areas[0].name;
+        if (areas.length === 2) return `${areas[0].name} and ${areas[1].name}`;
+        return `${areas.slice(0, -1).map(a => a.name).join(', ')}, and ${areas[areas.length - 1].name}`;
+    }
+
+    const age = getRandomInt(18, 88);
+    const prep = preparations[getRandomInt(0, preparations.length - 1)];
+    const areaCount = getRandomInt(1, 3);
+    const selectedAreas = pickDistinctAreas(areaCount);
+
+    let freq, weeks;
+    do {
+        freq = frequencies[getRandomInt(0, frequencies.length - 1)];
+        weeks = durationsWeeks[getRandomInt(0, durationsWeeks.length - 1)];
+    } while (freq.multiplier === 1 && weeks === 2);
+
+    const base2WkOd = selectedAreas.reduce((sum, area) => sum + area.max2WkOd, 0);
+    const at2WkFreq = roundTo(base2WkOd * freq.multiplier, 2);
+    const durationFactor = weeks / 2;
+    const totalGramsExact = roundTo(at2WkFreq * durationFactor, 2);
+
+    const tableRows = bodyAreas
+        .map(
+            a =>
+                `<tr><td style='border:1px solid #000; padding:8px;'>${a.name}</td>` +
+                `<td style='border:1px solid #000; padding:8px; text-align:center;'>${a.rangeLabel}</td></tr>`
+        )
+        .join('');
+
+    const tableHtml =
+        `<table style='width:100%; border:1px solid #000; border-collapse:collapse;'>` +
+        `<thead>` +
+        `<tr>` +
+        `<th colspan='2' style='border:1px solid #000; padding:8px; background-color:#f2f2f2; text-align:center;'>Suitable quantities of corticosteroid preparations to be prescribed for specific areas of the body</th>` +
+        `</tr>` +
+        `</thead>` +
+        `<tbody>` +
+        `${tableRows}` +
+        `<tr>` +
+        `<td colspan='2' style='border:1px solid #000; padding:8px; font-style:italic; text-align:center;'>These amounts are usually suitable for an adult for a single daily application for two weeks</td>` +
+        `</tr>` +
+        `</tbody>` +
+        `</table>`;
+
+    const areaPhrase = formatAreaList(selectedAreas);
+    const weekWord = weeks === 1 ? '1 week' : `${weeks} weeks`;
+
+    const question =
+        `A ${age}-year-old patient is prescribed ${prep.name} to be applied to ${areaPhrase} ${freq.label} for ${weekWord}. ` +
+        `With reference to the table below, calculate the maximum number of grams of ${prep.form} that should be supplied to complete the course. Give your answer as a whole number. <br /><br />` +
+        `${tableHtml}`;
+
+    const areaLines = selectedAreas
+        .map(a => `- ${a.name}: ${a.max2WkOd} g <br />`)
+        .join('');
+
+    const durationNote =
+        weeks === 2
+            ? 'The duration matches the 2-week standard exactly:'
+            : weeks === 1
+                ? '1 week is half of the 2-week standard (0.5x):'
+                : `${weekWord} is ${durationFactor} times the duration of the 2-week standard (${durationFactor}x):`;
+
+    const solution =
+        `**Step 1: Identify maximum grams for specified areas (2 weeks, 1x daily)** <br />` +
+        `${areaLines}` +
+        `Total base quantity = ${formatNumberWithCommas(base2WkOd)} g <br />` +
+        `<br />` +
+        `**Step 2: Adjust for Frequency (${freq.shortLabel})** <br />` +
+        `${formatNumberWithCommas(base2WkOd)} g x ${freq.multiplier} = ${formatNumberWithCommas(at2WkFreq)} g <br />` +
+        `<br />` +
+        `**Step 3: Adjust for Duration (${weekWord})** <br />` +
+        `${durationNote} <br />` +
+        `${formatNumberWithCommas(at2WkFreq)} g x ${durationFactor} = ${formatNumberWithCommas(totalGramsExact)} g <br />` +
+        `<br />` +
+        `**Answer:** ${totalGramsExact}`;
+
+    return {
+        id: q_id,
+        question,
+        answer: totalGramsExact,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateTopicalQuantityQuestion);
+
+
+function generateBsaDosingQuestion(q_id, roundToDecimalPlaces) {
+    function hasAtMostThreeDecimals(num) {
+        const scaled = num * 1000;
+        return Math.abs(scaled - Math.round(scaled)) < 1e-9;
+    }
+
+    function pickRealisticDimensions(isChild) {
+        const minWeight = isChild ? 18 : 45;
+        const maxWeight = isChild ? 48 : 115;
+        const minHeightCm = isChild ? 80 : 145;
+        const maxHeightCm = isChild ? 150 : 200;
+
+        for (let attempt = 0; attempt < 2000; attempt++) {
+            const weightKg = getRandomInt(minWeight, maxWeight);
+            const heightCm = getRandomInt(minHeightCm, maxHeightCm);
+
+            // Guard against mismatched extreme weight-for-height pairings
+            const bmiApprox = weightKg / Math.pow(heightCm / 100, 2);
+            if (isChild && (bmiApprox < 12.5 || bmiApprox > 24)) continue;
+            if (!isChild && (bmiApprox < 16 || bmiApprox > 36)) continue;
+
+            const bsaExact = Math.sqrt((weightKg * heightCm) / 3600);
+            if (!Number.isFinite(bsaExact) || bsaExact <= 0.4 || bsaExact > 2.8) continue;
+            if (!hasAtMostThreeDecimals(bsaExact)) continue;
+
+            const bsa = roundTo(bsaExact, 3);
+            return { isChild, weightKg, heightCm, bsa };
+        }
+        return null;
+    }
+
+    const drugScenarios = [
+        {
+            drugLabel: 'a chemotherapy drug',
+            dosePerM2Options: [20, 40, 45, 50, 60, 75, 80, 100, 120, 125, 150, 200, 250, 300],
+            tabStrengths: [5, 10, 13, 15, 20, 25, 40, 50, 60, 100]
+        },
+        {
+            drugLabel: 'an oral corticosteroid',
+            dosePerM2Options: [20, 40, 50, 60, 80],
+            tabStrengths: [5, 10, 20, 25]
+        },
+        {
+            drugLabel: 'an immunosuppressant drug',
+            dosePerM2Options: [50, 75, 100, 150, 200],
+            tabStrengths: [25, 50, 100]
+        },
+        {
+            drugLabel: 'a specialized medication',
+            dosePerM2Options: [10, 20, 40, 50, 60, 80, 100, 120, 150],
+            tabStrengths: [5, 10, 15, 20, 25, 40, 50]
+        }
+    ];
+
+    const regimens = [
+        { text: 'as a single dose on day 1 of a 14-day cycle', dosesPerDay: 1, days: 1, cycleNote: 'single dose on Day 1' },
+        { text: 'once daily on day 1 of a therapy course', dosesPerDay: 1, days: 1, cycleNote: '1 dose on Day 1' },
+        { text: 'twice daily on day 1 of a 14-day cycle', dosesPerDay: 2, days: 1, cycleNote: '2 doses on Day 1' },
+        { text: 'twice daily on day 1 of a 21-day cycle', dosesPerDay: 2, days: 1, cycleNote: '2 doses on Day 1' },
+        { text: 'twice daily on day 1 of a 28-day cycle', dosesPerDay: 2, days: 1, cycleNote: '2 doses on Day 1' },
+        { text: 'once daily on days 1 and 2 of a 21-day cycle', dosesPerDay: 1, days: 2, cycleNote: '1 dose daily x 2 days = 2 doses' },
+        { text: 'twice daily on days 1 and 2 of a 21-day cycle', dosesPerDay: 2, days: 2, cycleNote: '2 doses per day x 2 days = 4 doses' },
+        { text: 'once daily on days 1 to 3 of a 14-day cycle', dosesPerDay: 1, days: 3, cycleNote: '1 dose per day x 3 days = 3 doses' },
+        { text: 'once daily on days 1 to 4 of a treatment cycle', dosesPerDay: 1, days: 4, cycleNote: '1 dose per day x 4 days = 4 doses' },
+        { text: 'once daily for 5 days', dosesPerDay: 1, days: 5, cycleNote: '1 dose per day x 5 days = 5 doses' },
+        { text: 'three times a day for a 7-day treatment course', dosesPerDay: 3, days: 7, cycleNote: '3 doses per day x 7 days = 21 doses' }
+    ];
+
+    let patient, scenario, regimen, dosePerM2, singleDoseMg, totalMg, tabStrength, tabletCount;
+
+    while (true) {
+        const isChild = Math.random() < 0.3;
+        patient = pickRealisticDimensions(isChild);
+        if (!patient) continue;
+
+        scenario = drugScenarios[getRandomInt(0, drugScenarios.length - 1)];
+        regimen = regimens[getRandomInt(0, regimens.length - 1)];
+        dosePerM2 = scenario.dosePerM2Options[getRandomInt(0, scenario.dosePerM2Options.length - 1)];
+
+        const rawSingleDose = dosePerM2 * patient.bsa;
+        singleDoseMg = roundTo(rawSingleDose, 4);
+        if (Math.abs(singleDoseMg - Math.round(singleDoseMg)) > 1e-9) {
+            continue;
+        }
+        singleDoseMg = Math.round(singleDoseMg);
+
+        const totalDoses = regimen.dosesPerDay * regimen.days;
+        totalMg = singleDoseMg * totalDoses;
+
+        const validStrengths = scenario.tabStrengths.filter(s => {
+            if (totalMg % s !== 0) return false;
+            const tabs = totalMg / s;
+            return tabs >= 2 && tabs <= 30;
+        });
+
+        if (validStrengths.length === 0) {
+            continue;
+        }
+
+        tabStrength = validStrengths[getRandomInt(0, validStrengths.length - 1)];
+        tabletCount = totalMg / tabStrength;
+        break;
+    }
+
+    const useMeters = Math.random() < 0.65;
+    const heightText = useMeters ? `${(patient.heightCm / 100).toFixed(2)} m` : `${patient.heightCm} cm`;
+    const patientSubject = patient.isChild ? 'A pediatric patient' : 'A patient';
+    const bsaDisplay = Number.isInteger(patient.bsa) ? patient.bsa.toFixed(1) : patient.bsa.toString();
+    const product = patient.weightKg * patient.heightCm;
+    const quotient = roundTo(product / 3600, 6);
+    const totalDoses = regimen.dosesPerDay * regimen.days;
+
+    const questionStyle = getRandomInt(0, 1);
+    const question =
+        questionStyle === 0
+            ? `${patientSubject} is prescribed ${scenario.drugLabel} at a dose of ${dosePerM2} mg/m² ${regimen.text}. ` +
+              `The patient weighs ${patient.weightKg} kg and is ${heightText} tall. ` +
+              `How many ${tabStrength} mg tablets are needed to provide treatment for each cycle? Give your answer as a whole number.`
+            : `${patientSubject} weighing ${patient.weightKg} kg with a height of ${heightText} is prescribed ${scenario.drugLabel} at a dose of ${dosePerM2} mg/m² ${regimen.text}. ` +
+              `How many ${tabStrength} mg tablets are required to complete this treatment course? Give your answer as a whole number.`;
+
+    const heightConversionLine = useMeters ? `Height = ${patient.heightCm} cm. <br />` : '';
+
+    const step2Lines =
+        totalDoses === 1
+            ? `Total mg needed (${regimen.cycleNote}): \\( ${dosePerM2} \\text{ mg/m}^2 \\times ${bsaDisplay} \\text{ m}^2 = ${formatNumberWithCommas(totalMg)} \\text{ mg} \\) <br />`
+            : `mg per dose: \\( ${dosePerM2} \\text{ mg/m}^2 \\times ${bsaDisplay} \\text{ m}^2 = ${formatNumberWithCommas(singleDoseMg)} \\text{ mg} \\) <br />` +
+              `Doses per cycle: ${regimen.cycleNote} <br />` +
+              `Total mg per cycle: \\( ${formatNumberWithCommas(singleDoseMg)} \\text{ mg} \\times ${totalDoses} = ${formatNumberWithCommas(totalMg)} \\text{ mg} \\) <br />`;
+
+    const solution =
+        `**Step 1: Calculate Body Surface Area (BSA)** <br />` +
+        `${heightConversionLine}` +
+        `\\( \\text{BSA} = \\sqrt{\\frac{${patient.weightKg} \\text{ kg} \\times ${patient.heightCm} \\text{ cm}}{3600}} = \\sqrt{\\frac{${product}}{3600}} = \\sqrt{${quotient}} = ${bsaDisplay} \\text{ m}^2 \\) <br />` +
+        `<br />` +
+        `**Step 2: Calculate the Dose (Need)** <br />` +
+        `${step2Lines}` +
+        `<br />` +
+        `**Step 3: Using \\( \\frac{\\text{Need}}{\\text{Have}} \\times \\text{Supplied In} \\)** <br />` +
+        `\\( \\frac{${totalMg} \\text{ mg}}{${tabStrength} \\text{ mg}} \\times 1 \\text{ tablet} = ${tabletCount} \\text{ tablets} \\) <br />` +
+        `<br />` +
+        `**Answer:** ${tabletCount}`;
+
+    return {
+        id: q_id,
+        question,
+        answer: tabletCount,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateBsaDosingQuestion);
+
+
+function generateSyringeDriverRateQuestion(q_id, roundToDecimalPlaces) {
+    const medications = [
+        {
+            name: 'midazolam',
+            ampoules: [
+                { label: '10 mg/2 mL', mgPerMl: 5, dosesMg: [10, 15, 20, 25, 30, 40, 45, 60] },
+                { label: '10 mg/5 mL', mgPerMl: 2, dosesMg: [10, 15, 20, 30] }
+            ]
+        },
+        {
+            name: 'morphine sulfate',
+            ampoules: [
+                { label: '10 mg/1 mL', mgPerMl: 10, dosesMg: [10, 15, 20, 30, 40, 50, 60] },
+                { label: '30 mg/1 mL', mgPerMl: 30, dosesMg: [30, 60, 90, 120] }
+            ]
+        },
+        {
+            name: 'cyclizine',
+            ampoules: [
+                { label: '50 mg/1 mL', mgPerMl: 50, dosesMg: [50, 100, 150] }
+            ]
+        },
+        {
+            name: 'oxycodone',
+            ampoules: [
+                { label: '10 mg/1 mL', mgPerMl: 10, dosesMg: [10, 15, 20, 30, 40] },
+                { label: '50 mg/1 mL', mgPerMl: 50, dosesMg: [50, 100] }
+            ]
+        },
+        {
+            name: 'haloperidol',
+            ampoules: [
+                { label: '5 mg/1 mL', mgPerMl: 5, dosesMg: [2.5, 5, 7.5, 10] }
+            ]
+        },
+        {
+            name: 'levomepromazine',
+            ampoules: [
+                { label: '25 mg/1 mL', mgPerMl: 25, dosesMg: [6.25, 12.5, 25, 50] }
+            ]
+        },
+        {
+            name: 'metoclopramide',
+            ampoules: [
+                { label: '10 mg/2 mL', mgPerMl: 5, dosesMg: [20, 30, 40, 60] }
+            ]
+        },
+        {
+            name: 'octreotide',
+            unit: 'micrograms',
+            ampoules: [
+                { label: '100 micrograms/mL', concPerMl: 100, doses: [250, 300, 500, 600] },
+                { label: '500 micrograms/mL', concPerMl: 500, doses: [500, 750, 1000] }
+            ]
+        },
+        {
+            name: 'furosemide',
+            ampoules: [
+                { label: '10 mg/mL', mgPerMl: 10, dosesMg: [40, 60, 80, 100] }
+            ]
+        },
+        {
+            name: 'hyoscine butylbromide',
+            ampoules: [
+                { label: '20 mg/mL', mgPerMl: 20, dosesMg: [40, 60, 80, 120] }
+            ]
+        },
+        {
+            name: 'hyoscine hydrobromide',
+            ampoules: [
+                { label: '400 micrograms/mL', concPerMl: 400, dosesMg: [1.2, 1.6, 2.4], isMicrogramAmp: true }
+            ]
+        },
+        {
+            name: 'dexamethasone',
+            ampoules: [
+                { label: '4 mg/mL', mgPerMl: 4, dosesMg: [4, 8, 12, 16] }
+            ]
+        }
+    ];
+
+    const diluents = ['water for injection', '0.9% sodium chloride'];
+    const finalVolumesMl = [12, 15, 18, 20, 24, 30, 36, 48];
+    const durationsHours = [24, 24, 24, 24, 12, 48];
+
+    let med, amp, prescribedDoseText, finalVolume, durationHours, exactRate, decimalCount, roundedRate, roundingPrompt, roundedNote;
+
+    while (true) {
+        med = medications[getRandomInt(0, medications.length - 1)];
+        amp = med.ampoules[getRandomInt(0, med.ampoules.length - 1)];
+        finalVolume = finalVolumesMl[getRandomInt(0, finalVolumesMl.length - 1)];
+        durationHours = durationsHours[getRandomInt(0, durationsHours.length - 1)];
+
+        let drugVolumeMl;
+        if (med.unit === 'micrograms') {
+            const doseMcg = amp.doses[getRandomInt(0, amp.doses.length - 1)];
+            drugVolumeMl = doseMcg / amp.concPerMl;
+            prescribedDoseText = `${doseMcg} micrograms`;
+        } else if (amp.isMicrogramAmp) {
+            const doseMg = amp.dosesMg[getRandomInt(0, amp.dosesMg.length - 1)];
+            drugVolumeMl = (doseMg * 1000) / amp.concPerMl;
+            prescribedDoseText = `${doseMg} mg`;
+        } else {
+            const doseMg = amp.dosesMg[getRandomInt(0, amp.dosesMg.length - 1)];
+            drugVolumeMl = doseMg / amp.mgPerMl;
+            prescribedDoseText = `${doseMg} mg`;
+        }
+
+        // Ensure the drug ampoule volume comfortably fits inside the final syringe volume
+        if (drugVolumeMl >= finalVolume - 2) {
+            continue;
+        }
+
+        exactRate = finalVolume / durationHours;
+        const scaled1000 = exactRate * 1000;
+        if (Math.abs(scaled1000 - Math.round(scaled1000)) > 1e-9) {
+            continue;
+        }
+
+        const cleanExact = roundTo(exactRate, 3);
+        const decPart = cleanExact.toString().split('.')[1] || '';
+        decimalCount = decPart.length;
+
+        if (decimalCount === 0) {
+            roundedRate = cleanExact;
+            roundingPrompt = 'Give your answer as a whole number.';
+            roundedNote = '';
+        } else if (decimalCount === 1) {
+            roundedRate = cleanExact;
+            roundingPrompt = 'Give your answer to one decimal place.';
+            roundedNote = '';
+        } else if (decimalCount === 2) {
+            roundedRate = cleanExact;
+            roundingPrompt = 'Give your answer to two decimal places.';
+            roundedNote = '';
+        } else {
+            // 3 decimal places (e.g. 0.625): either ask to 3 d.p. or round to 2 d.p. (0.63) as in YAML id 385/390/398
+            if (Math.random() < 0.6) {
+                roundedRate = roundTo(cleanExact, 2);
+                roundingPrompt = 'Give your answer to two decimal places.';
+                roundedNote = ' (Rounded to two decimal places)';
+            } else {
+                roundedRate = cleanExact;
+                roundingPrompt = 'Give your answer to three decimal places.';
+                roundedNote = '';
+            }
+        }
+
+        break;
+    }
+
+    const diluent = diluents[getRandomInt(0, diluents.length - 1)];
+    const exactRateDisplay = roundTo(exactRate, 3).toString();
+
+    const phrasingStyle = getRandomInt(0, 3);
+    let supplySentence;
+    if (phrasingStyle === 0) {
+        supplySentence = `You supply the ${amp.label} ${med.name} ampoules which need to be made up to a final volume of ${finalVolume} mL with ${diluent} in the syringe driver.`;
+    } else if (phrasingStyle === 1) {
+        supplySentence = `The pharmacy supplies ${med.name} ${amp.label} ampoules. The medication needs to be made up to a final volume of ${finalVolume} mL with ${diluent}.`;
+    } else if (phrasingStyle === 2) {
+        supplySentence = `The available ampoules are ${amp.label}. The medication needs to be made up to a final volume of ${finalVolume} mL with ${diluent}.`;
+    } else {
+        supplySentence = `The dispensary supplies ${amp.label} ampoules. The medication is to be made up to a final volume of ${finalVolume} mL with ${diluent}.`;
+    }
+
+    const question =
+        `A patient is prescribed ${med.name} ${prescribedDoseText} via a syringe driver over ${durationHours} hours. ` +
+        `${supplySentence} ` +
+        `What rate should the infusion be set at in mL/hour? ${roundingPrompt}`;
+
+    const solution =
+        `**Step 1: Identify the final volume and duration** <br />` +
+        `Final total volume = ${finalVolume} mL <br />` +
+        `Total time = ${durationHours} hours <br />` +
+        `<br />` +
+        `**Step 2: Calculate the infusion rate** <br />` +
+        `Rate (mL/hr) = Total Volume / Total Time <br />` +
+        `\\( ${finalVolume} \\text{ mL} / ${durationHours} \\text{ hours} = ${exactRateDisplay} \\text{ mL/hr} \\) <br />` +
+        `<br />` +
+        `**Answer:** ${roundedRate}${roundedNote}`;
+
+    return {
+        id: q_id,
+        question,
+        answer: roundedRate,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateSyringeDriverRateQuestion);
+
+
+function generateDrugEquivalentQuestion(q_id, roundToDecimalPlaces) {
+    // Equivalence units matching UK clinical tables:
+    // Hydrocortisone 20 mg = Prednisolone 5 mg = Methylprednisolone 4 mg = Dexamethasone 0.75 mg
+    const conversions = [
+        {
+            fromDrug: 'hydrocortisone',
+            fromShort: 'Hydro',
+            fromUnitMg: 20,
+            fromDosesMg: [20, 40, 60, 80, 100, 120, 160],
+            routePhrases: ['by IM injection', 'by injection'],
+            toDrug: 'prednisolone',
+            toShort: 'Pred',
+            toUnitMg: 5,
+            targetFormLabel: 'oral prednisolone',
+            tabStrengths: [1, 5]
+        },
+        {
+            fromDrug: 'prednisolone',
+            fromShort: 'Pred',
+            fromUnitMg: 5,
+            fromDosesMg: [10, 15, 20, 30, 40],
+            routePhrases: ['of oral prednisolone', 'of prednisolone'],
+            toDrug: 'hydrocortisone',
+            toShort: 'Hydro',
+            toUnitMg: 20,
+            targetFormLabel: 'hydrocortisone',
+            tabStrengths: [10, 20]
+        },
+        {
+            fromDrug: 'prednisolone',
+            fromShort: 'Pred',
+            fromUnitMg: 5,
+            fromDosesMg: [10, 15, 20, 25, 30, 40],
+            routePhrases: ['of oral prednisolone', 'of prednisolone'],
+            toDrug: 'methylprednisolone',
+            toShort: 'Methyl',
+            toUnitMg: 4,
+            targetFormLabel: 'methylprednisolone',
+            tabStrengths: [2, 4]
+        },
+        {
+            fromDrug: 'dexamethasone',
+            fromShort: 'Dex',
+            fromUnitMg: 0.75,
+            fromDosesMg: [0.75, 1.5, 2.25, 3, 4.5, 6],
+            routePhrases: ['of dexamethasone'],
+            toDrug: 'prednisolone',
+            toShort: 'Pred',
+            toUnitMg: 5,
+            targetFormLabel: 'oral prednisolone',
+            tabStrengths: [1, 5]
+        },
+        {
+            fromDrug: 'dexamethasone',
+            fromShort: 'Dex',
+            fromUnitMg: 0.75,
+            fromDosesMg: [0.75, 1.5, 3],
+            routePhrases: ['of dexamethasone'],
+            toDrug: 'hydrocortisone',
+            toShort: 'Hydro',
+            toUnitMg: 20,
+            targetFormLabel: 'hydrocortisone',
+            tabStrengths: [10, 20]
+        }
+    ];
+
+    const durations = [
+        { days: 5, text: 'a 5-day course', label: '5 days' },
+        { days: 7, text: '7 days of treatment', label: '7 days' },
+        { days: 7, text: 'a 7-day course', label: '7 days' },
+        { days: 10, text: '10 days of treatment', label: '10 days' },
+        { days: 10, text: 'a 10-day course', label: '10 days' },
+        { days: 14, text: '2 weeks of treatment', label: '14 days (2 weeks)' },
+        { days: 14, text: 'a 14-day course of treatment', label: '14 days' },
+        { days: 21, text: 'a 21-day supply', label: '21 days' },
+        { days: 21, text: 'a 21-day course of treatment', label: '21 days' },
+        { days: 28, text: 'a 28-day course', label: '28 days' },
+        { days: 30, text: 'a 30-day course', label: '30 days' },
+        { days: 56, text: 'a 56-day supply', label: '56 days' }
+    ];
+
+    let conv, fromDoseMg, equivalentDailyMg, tabStrength, dailyTablets, duration, totalTablets;
+
+    while (true) {
+        conv = conversions[getRandomInt(0, conversions.length - 1)];
+        fromDoseMg = conv.fromDosesMg[getRandomInt(0, conv.fromDosesMg.length - 1)];
+
+        const rawEq = (fromDoseMg / conv.fromUnitMg) * conv.toUnitMg;
+        const roundedEq = roundTo(rawEq, 4);
+        if (Math.abs(roundedEq - Math.round(roundedEq)) > 1e-9) {
+            continue;
+        }
+        equivalentDailyMg = Math.round(roundedEq);
+        if (equivalentDailyMg <= 0) continue;
+
+        const validStrengths = conv.tabStrengths.filter(s => {
+            if (equivalentDailyMg % s !== 0) return false;
+            const dTabs = equivalentDailyMg / s;
+            return dTabs >= 1 && dTabs <= 30;
+        });
+        if (validStrengths.length === 0) continue;
+
+        tabStrength = validStrengths[getRandomInt(0, validStrengths.length - 1)];
+        dailyTablets = equivalentDailyMg / tabStrength;
+
+        duration = durations[getRandomInt(0, durations.length - 1)];
+        totalTablets = dailyTablets * duration.days;
+
+        if (totalTablets >= 5 && totalTablets <= 600) {
+            break;
+        }
+    }
+
+    const includeAge = Math.random() < 0.55;
+    const age = getRandomInt(24, 86);
+    const patientPrefix = includeAge ? `A ${age}-year-old patient` : 'A patient';
+    const routePhrase = conv.routePhrases[getRandomInt(0, conv.routePhrases.length - 1)];
+
+    const equivStatement =
+        conv.fromDrug === 'hydrocortisone' && conv.toDrug === 'prednisolone'
+            ? `prednisolone ${conv.toUnitMg} mg = hydrocortisone ${conv.fromUnitMg} mg`
+            : `${conv.targetFormLabel} ${conv.toUnitMg} mg is equivalent to ${conv.fromDrug} ${conv.fromUnitMg} mg`;
+
+    const askStrengthPhrase =
+        conv.tabStrengths.length > 1
+            ? `how many ${tabStrength} mg tablets`
+            : `how many tablets`;
+
+    const question =
+        `${patientPrefix} has been taking ${fromDoseMg} mg of ${conv.fromDrug} daily ${routePhrase}. ` +
+        `They are now being switched to ${conv.targetFormLabel} ${tabStrength} mg tablets. ` +
+        `Given that ${equivStatement}, ${askStrengthPhrase} should be supplied for ${duration.text}? Give your answer as a whole number.`;
+
+    const dailyTabletWord = dailyTablets === 1 ? 'tablet daily' : 'tablets daily';
+    const totalTabletWord = totalTablets === 1 ? 'tablet' : 'tablets';
+
+    const solution =
+        `**Step 1: Daily Dose (Need)** <br />` +
+        `Calculate the equivalent daily dose of ${conv.toDrug}: <br />` +
+        `\\( \\frac{${fromDoseMg} \\text{ mg (${conv.fromShort})}}{${conv.fromUnitMg} \\text{ mg (${conv.fromShort})}} \\times ${conv.toUnitMg} \\text{ mg (${conv.toShort})} = ${formatNumberWithCommas(equivalentDailyMg)} \\text{ mg ${conv.toDrug} daily} \\) <br />` +
+        `<br />` +
+        `**Step 2: Daily Tablet Count** <br />` +
+        `Using \\( \\frac{\\text{Need}}{\\text{Have}} \\times \\text{Supplied In} \\) for ${tabStrength} mg tablets: <br />` +
+        `\\( \\frac{${formatNumberWithCommas(equivalentDailyMg)} \\text{ mg}}{${tabStrength} \\text{ mg}} \\times 1 \\text{ tablet} = ${dailyTablets} \\text{ ${dailyTabletWord}} \\) <br />` +
+        `<br />` +
+        `**Step 3: Total Supply** <br />` +
+        `${dailyTablets} ${dailyTablets === 1 ? 'tablet' : 'tablets'} x ${duration.label} = ${formatNumberWithCommas(totalTablets)} ${totalTabletWord} <br />` +
+        `<br />` +
+        `**Answer:** ${totalTablets}`;
+
+    return {
+        id: q_id,
+        question,
+        answer: totalTablets,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateDrugEquivalentQuestion);
+
+
+function generateMolarityMassQuestion(q_id, roundToDecimalPlaces) {
+    const substances = [
+        { name: 'magnesium sulfate', context: 'oral solution', mw: 120 },
+        { name: 'sodium carbonate', context: 'buffer solution', mw: 106 },
+        { name: 'potassium bicarbonate', context: 'cough linctus', mw: 100 },
+        { name: 'ammonium chloride', context: 'solution', mw: 53.5 },
+        { name: 'sodium phosphate', context: 'electrolyte replacement formula', mw: 142 },
+        { name: 'lithium carbonate', context: 'oral solution', mw: 73.9 },
+        { name: 'ferrous sulfate', context: 'solution', mw: 152 },
+        { name: 'potassium iodide', context: 'oral solution', mw: 166 },
+        { name: 'zinc sulfate', context: 'solution', mw: 161 },
+        { name: 'citric acid', context: 'acidification solution', mw: 192 },
+        { name: 'calcium gluconate', context: 'solution', mw: 430 },
+        { name: 'sodium thiosulfate', context: 'solution', mw: 158 },
+        { name: 'potassium dihydrogen phosphate', context: 'solution', mw: 136 },
+        { name: 'ascorbic acid', context: 'solution', mw: 176 },
+        { name: 'sodium metabisulphite', context: 'solution', mw: 190 },
+        { name: 'magnesium chloride', context: 'solution', mw: 95 },
+        { name: 'potassium nitrate', context: 'solution', mw: 101 },
+        { name: 'sodium acetate', context: 'solution', mw: 82 },
+        { name: 'calcium chloride', context: 'solution', mw: 111 },
+        { name: 'sodium bromide', context: 'preparation', mw: 103 },
+        { name: 'potassium chloride', context: 'solution', mw: 74.5 },
+        { name: 'sodium bicarbonate', context: 'oral solution', mw: 84 },
+        { name: 'sodium chloride', context: 'infusion', mw: 58.5 }
+    ];
+
+    function pickConcentration() {
+        const mode = getRandomInt(0, 2);
+        if (mode === 0) {
+            // 2 decimal places (e.g. 0.05, 0.12, 0.15, 0.25, 0.35, 0.75)
+            return roundTo(getRandomInt(2, 120) / 100, 2);
+        } else if (mode === 1) {
+            // 1 decimal place (e.g. 0.1, 0.2, 0.5, 1.2)
+            return roundTo(getRandomInt(1, 15) / 10, 1);
+        } else {
+            // 3 decimal places for physiological/clinical concentrations (e.g. 0.154)
+            return roundTo(getRandomInt(10, 500) / 1000, 3);
+        }
+    }
+
+    function pickVolume() {
+        const useMl = Math.random() < 0.7;
+        if (useMl) {
+            const ml = getRandomInt(1, 50) * 50; // 50 mL to 2,500 mL in 50 mL steps
+            return {
+                useMl: true,
+                ml,
+                litres: roundTo(ml / 1000, 3),
+                batchText: `${formatNumberWithCommas(ml)} mL`
+            };
+        } else {
+            const litres = roundTo(getRandomInt(2, 100) / 20, 2); // 0.10 L to 5.00 L in 0.05 L steps
+            return {
+                useMl: false,
+                ml: null,
+                litres,
+                batchText: `${litres} L`
+            };
+        }
+    }
+
+    function pickMw(baseSubstance) {
+        // 75% use realistic substance MW, 25% allow broader numerical MW values
+        if (Math.random() < 0.75) {
+            return baseSubstance.mw;
+        }
+        return roundTo(getRandomInt(240, 4800) / 10, 1);
+    }
+
+    function formatFixed(num, decimals) {
+        if (decimals === 0) return String(Math.round(num));
+        return Number(num).toFixed(decimals);
+    }
+
+    let substance, concentration, volume, mw, molesExact, massExact, decimals, answerStr, roundingPrompt, roundedNote;
+
+    while (true) {
+        substance = substances[getRandomInt(0, substances.length - 1)];
+        concentration = pickConcentration();
+        volume = pickVolume();
+        mw = pickMw(substance);
+
+        molesExact = roundTo(concentration * volume.litres, 6);
+        massExact = roundTo(molesExact * mw, 6);
+
+        if (!Number.isFinite(massExact) || massExact < 0.2 || massExact > 5000) {
+            continue;
+        }
+
+        decimals = getRandomInt(0, 2);
+        if (decimals === 0) {
+            roundingPrompt = 'Give your answer as a whole number.';
+        } else if (decimals === 1) {
+            roundingPrompt = 'Give your answer to one decimal place.';
+        } else {
+            roundingPrompt = 'Give your answer to two decimal places.';
+        }
+
+        const roundedNum = roundTo(massExact, decimals);
+        answerStr = formatFixed(roundedNum, decimals);
+
+        const isExactAtDecimals = Math.abs(massExact - roundedNum) < 1e-9;
+        if (isExactAtDecimals) {
+            roundedNote = '';
+        } else if (decimals === 0) {
+            roundedNote = ' (Rounded to the nearest whole number)';
+        } else if (decimals === 1) {
+            roundedNote = ' (Rounded to one decimal place)';
+        } else {
+            roundedNote = ' (Rounded to two decimal places)';
+        }
+
+        break;
+    }
+
+    const mwPhrase = Math.random() < 0.35 ? `molecular weight (MW)` : `MW`;
+    const prepPhrase =
+        substance.context === 'electrolyte replacement formula' || substance.context === 'preparation'
+            ? `a ${substance.context}`
+            : `a ${substance.name} ${substance.context}`;
+
+    const question =
+        `A formula for ${prepPhrase} requires a concentration of ${concentration} moles/L. ` +
+        `How many grams of ${substance.name} are required to prepare a ${volume.batchText} batch, given that the ${mwPhrase} of ${substance.name} is ${mw}? ${roundingPrompt}`;
+
+    const step1Lines = volume.useMl
+        ? `Convert volume to Litres: ${formatNumberWithCommas(volume.ml)} mL / 1,000 = ${volume.litres} L <br />` +
+          `Total moles = ${concentration} moles/L x ${volume.litres} L = ${roundTo(molesExact, 5)} moles <br />`
+        : `Total moles = ${concentration} moles/L x ${volume.litres} L = ${roundTo(molesExact, 5)} moles <br />`;
+
+    const massDisplay = roundTo(massExact, 5);
+
+    const solution =
+        `**Step 1: Calculate the total moles (Need)** <br />` +
+        `${step1Lines}` +
+        `<br />` +
+        `**Step 2: Convert moles to mass (grams)** <br />` +
+        `Using \\( \\text{Mass} = \\text{Moles} \\times \\text{MW} \\): <br />` +
+        `\\( ${roundTo(molesExact, 5)} \\text{ moles} \\times ${mw} = ${massDisplay} \\text{ g} \\) <br />` +
+        `<br />` +
+        `**Answer:** ${answerStr}${roundedNote}`;
+
+    return {
+        id: q_id,
+        question,
+        answer: decimals === 0 ? Number(answerStr) : answerStr,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateMolarityMassQuestion);
+
+
+function generateLoadingMaintenanceQuestion(q_id, roundToDecimalPlaces) {
+    const scenarios = [
+        {
+            drug: 'aminophylline',
+            routePrefix: 'IV aminophylline',
+            loadingRange: [4, 7],
+            loadingStep: 1,
+            maintRange: [400, 900],
+            maintStep: 50,
+            hoursOptions: [4, 6, 8, 10, 12, 18, 24]
+        },
+        {
+            drug: 'dobutamine',
+            routePrefix: 'an infusion of dobutamine',
+            loadingRange: [2, 5],
+            loadingStep: 0.5,
+            maintRange: [300, 750],
+            maintStep: 50,
+            hoursOptions: [4, 6, 8, 12, 24]
+        },
+        {
+            drug: 'salbutamol',
+            routePrefix: 'intravenous salbutamol',
+            loadingRange: [0.05, 0.25],
+            loadingStep: 0.05,
+            maintRange: [150, 300],
+            maintStep: 50,
+            hoursOptions: [2, 4, 6, 8]
+        },
+        {
+            drug: 'dopamine',
+            routePrefix: 'a dopamine infusion',
+            loadingRange: [2, 5],
+            loadingStep: 1,
+            maintRange: [300, 600],
+            maintStep: 50,
+            hoursOptions: [6, 8, 12, 24]
+        },
+        {
+            drug: 'a drug',
+            routePrefix: 'an infusion of a drug',
+            loadingRange: [1, 6],
+            loadingStep: 0.5,
+            maintRange: [200, 800],
+            maintStep: 50,
+            hoursOptions: [4, 6, 8, 12, 24]
+        },
+        {
+            drug: 'a medication',
+            routePrefix: 'a continuous infusion of a medication',
+            loadingRange: [0.5, 5],
+            loadingStep: 0.5,
+            maintRange: [150, 750],
+            maintStep: 50,
+            hoursOptions: [4, 6, 8, 12, 24]
+        }
+    ];
+
+    const age = getRandomInt(22, 85);
+    const weightKg = getRandomInt(50, 105);
+    const sc = pickRandomItem(scenarios);
+    const loadingMgPerKg = pickSteppedValue(sc.loadingRange[0], sc.loadingRange[1], sc.loadingStep);
+    const maintMcgPerKgHr = pickSteppedValue(sc.maintRange[0], sc.maintRange[1], sc.maintStep);
+    const hours = pickRandomItem(sc.hoursOptions);
+
+    const loadingMgExact = roundTo(weightKg * loadingMgPerKg, 4);
+    const maintMcgExact = roundTo(maintMcgPerKgHr * weightKg * hours, 4);
+    const maintMgExact = roundTo(maintMcgExact / 1000, 4);
+    const totalMgExact = roundTo(loadingMgExact + maintMgExact, 4);
+
+    const answerWhole = Math.round(totalMgExact);
+    const isExactWhole = Math.abs(totalMgExact - answerWhole) < 1e-9;
+    const roundedNote = isExactWhole ? '' : ' (Rounded to the nearest whole number)';
+
+    const durationText = `${hours} hours`;
+    const periodText = `this ${hours}-hour period`;
+
+    const templateIdx = getRandomInt(0, 2);
+    let question;
+    if (templateIdx === 0) {
+        question =
+            `A ${age}-year-old patient weighing ${weightKg} kg is admitted and started on ${sc.routePrefix}. ` +
+            `The doctor prescribes a loading dose of ${loadingMgPerKg} mg/kg followed by a continuous infusion at a rate of ${maintMcgPerKgHr} microg/kg/hr for ${durationText}. ` +
+            `What is the total dose of ${sc.drug} in milligrams that the patient will receive over ${periodText}? Give your answer as a whole number.`;
+    } else if (templateIdx === 1) {
+        question =
+            `A ${age}-year-old patient weighing ${weightKg} kg is prescribed a loading dose of ${loadingMgPerKg} mg/kg of ${sc.drug} followed by a maintenance infusion of ${maintMcgPerKgHr} microg/kg/hr for ${durationText}. ` +
+            `What is the total dose of ${sc.drug} in milligrams that the patient will receive? Give your answer as a whole number.`;
+    } else {
+        question =
+            `A ${age}-year-old patient weighing ${weightKg} kg requires a loading dose of ${loadingMgPerKg} mg/kg of ${sc.drug}. ` +
+            `This is to be followed by a continuous maintenance infusion at a rate of ${maintMcgPerKgHr} microg/kg/hr for ${durationText}. ` +
+            `What is the total dose of ${sc.drug} in milligrams provided to the patient? Give your answer as a whole number.`;
+    }
+
+    const loadingDisplay = formatNumberWithCommas(roundTo(loadingMgExact, 3));
+    const maintMcgDisplay = formatNumberWithCommas(roundTo(maintMcgExact, 2));
+    const maintMgDisplay = formatNumberWithCommas(roundTo(maintMgExact, 4));
+    const totalExactDisplay = formatNumberWithCommas(roundTo(totalMgExact, 4));
+    const answerDisplay = formatNumberWithCommas(answerWhole);
+
+    const solution =
+        `**Step 1: Calculate the loading dose (Need)** <br />` +
+        `${weightKg} kg x ${loadingMgPerKg} mg/kg = ${loadingDisplay} mg <br />` +
+        `<br />` +
+        `**Step 2: Calculate the maintenance infusion dose (Need)** <br />` +
+        `Total microg: ${maintMcgPerKgHr} microg/kg/hr x ${weightKg} kg x ${durationText} = ${maintMcgDisplay} microg <br />` +
+        `Convert to mg: ${maintMcgDisplay} / 1,000 = ${maintMgDisplay} mg <br />` +
+        `<br />` +
+        `**Step 3: Calculate the total dose** <br />` +
+        `Total = ${loadingDisplay} mg (loading) + ${maintMgDisplay} mg (maintenance) = ${totalExactDisplay} mg <br />` +
+        `<br />` +
+        `**Answer:** ${answerDisplay}${roundedNote}`;
+
+    return {
+        id: q_id,
+        question,
+        answer: answerWhole,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateLoadingMaintenanceQuestion);
+
+
+function generateIncrementalCostQuestion(q_id, roundToDecimalPlaces) {
+    function pickStepped(minVal, maxVal, step) {
+        const steps = Math.max(0, Math.floor((maxVal - minVal) / step));
+        const idx = getRandomInt(0, steps);
+        const stepStr = String(step);
+        const decimals = stepStr.includes('.') ? stepStr.split('.')[1].length : 0;
+        return roundTo(minVal + idx * step, decimals);
+    }
+
+    function formatPounds(amount) {
+        return `£${formatNumberWithCommas(amount)}`;
+    }
+
+    const scenarios = [
+        {
+            intro: 'A new drug to treat children with cystic fibrosis has been released (Drug B). The existing drug (Drug A) increases the predicted forced expiratory volume (FEV1) by an average of {a} compared to placebo, at an annual cost of {costA}. Drug B increases the FEV1 by an average of {b} compared to placebo and costs {costB} per year.',
+            ask: 'What is the cost (in pounds) of each additional 1% FEV1 with Drug B compared to Drug A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1% benefit',
+            divisorText: '{diffBenefit}',
+            minBenefit: 1.0,
+            maxBenefit: 12.0,
+            stepBenefit: 0.5,
+            unit: '%',
+            perUnit: 1,
+            costMin: 5000,
+            costMax: 90000,
+            costStep: 1000,
+            rateMin: 1500,
+            rateMax: 15000,
+            rateStep: 500
+        },
+        {
+            intro: 'A new treatment for chronic obstructive pulmonary disease (COPD) has been introduced (Treatment B). The standard treatment (Treatment A) improves lung function by {a} at an annual cost of {costA}. Treatment B improves lung function by {b} and costs {costB} per year.',
+            ask: 'What is the cost (in pounds) of each additional 1% improvement with Treatment B compared to Treatment A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1% benefit',
+            divisorText: '{diffBenefit}',
+            minBenefit: 2,
+            maxBenefit: 20,
+            stepBenefit: 1,
+            unit: '%',
+            perUnit: 1,
+            costMin: 4000,
+            costMax: 50000,
+            costStep: 1000,
+            rateMin: 1000,
+            rateMax: 8000,
+            rateStep: 500
+        },
+        {
+            intro: 'A new biological therapy for rheumatoid arthritis (Drug B) is compared to the current standard (Drug A). Drug A provides a {a} reduction in symptoms at a cost of {costA} per annum. Drug B provides a {b} reduction in symptoms at a cost of {costB} per annum.',
+            ask: 'What is the cost (in pounds) of each additional 1% symptom reduction provided by Drug B? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1% benefit',
+            divisorText: '{diffBenefit}',
+            minBenefit: 5,
+            maxBenefit: 45,
+            stepBenefit: 1,
+            unit: '%',
+            perUnit: 1,
+            costMin: 5000,
+            costMax: 60000,
+            costStep: 1000,
+            rateMin: 200,
+            rateMax: 3000,
+            rateStep: 100
+        },
+        {
+            intro: 'A health board is reviewing two drugs for diabetes management. Drug A reduces HbA1c levels by {a} and costs {costA} per year. Drug B reduces HbA1c by {b} and costs {costB} per year.',
+            ask: 'What is the cost (in pounds) for each additional 0.1% reduction in HbA1c achieved by using Drug B instead of Drug A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 0.1% unit',
+            divisorText: '{units} \\text{ units}',
+            minBenefit: 0.2,
+            maxBenefit: 1.5,
+            stepBenefit: 0.1,
+            unit: '%',
+            perUnit: 0.1,
+            costMin: 200,
+            costMax: 3000,
+            costStep: 100,
+            rateMin: 50,
+            rateMax: 600,
+            rateStep: 25
+        },
+        {
+            intro: 'Two inhaled medications are available for asthma. Medication A increases the peak flow rate by {a} at an annual cost of {costA}. Medication B increases the peak flow rate by {b} and costs {costB} per year.',
+            ask: 'What is the cost (in pounds) of each additional 1% peak flow increase with Medication B compared to Medication A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1% benefit',
+            divisorText: '{diffBenefit}',
+            minBenefit: 3,
+            maxBenefit: 25,
+            stepBenefit: 1,
+            unit: '%',
+            perUnit: 1,
+            costMin: 200,
+            costMax: 5000,
+            costStep: 100,
+            rateMin: 50,
+            rateMax: 1000,
+            rateStep: 25
+        },
+        {
+            intro: 'A new growth hormone treatment (Drug B) has been approved for children with a specific deficiency. The standard treatment (Drug A) results in an average growth increase of {a} per year at an annual cost of {costA}. Drug B results in an average growth increase of {b} per year at an annual cost of {costB}.',
+            ask: 'What is the incremental cost (in pounds) for each additional 1 cm of growth achieved by using Drug B instead of Drug A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1 cm of growth',
+            divisorText: '{diffBenefit} \\text{ cm}',
+            minBenefit: 2,
+            maxBenefit: 10,
+            stepBenefit: 0.5,
+            unit: ' cm',
+            perUnit: 1,
+            costMin: 4000,
+            costMax: 40000,
+            costStep: 1000,
+            rateMin: 500,
+            rateMax: 6000,
+            rateStep: 100
+        },
+        {
+            intro: 'A clinic is comparing two weight-management medications. Medication A results in an average weight loss of {a} over a 6-month period at a cost of {costA}. Medication B results in an average weight loss of {b} over the same period at a cost of {costB}.',
+            ask: 'What is the cost (in pounds) for each additional 1 kg of weight loss achieved with Medication B compared to Medication A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1 kg of weight loss',
+            divisorText: '{diffBenefit} \\text{ kg}',
+            minBenefit: 2,
+            maxBenefit: 12,
+            stepBenefit: 1,
+            unit: ' kg',
+            perUnit: 1,
+            costMin: 200,
+            costMax: 4000,
+            costStep: 50,
+            rateMin: 50,
+            rateMax: 600,
+            rateStep: 25
+        },
+        {
+            intro: 'A new antihypertensive drug (Drug B) is being evaluated. The current standard (Drug A) reduces systolic blood pressure by an average of {a} at a cost of {costA} per year. Drug B reduces systolic blood pressure by {b} at a cost of {costB} per year.',
+            ask: 'What is the cost (in pounds) for each additional 1 mmHg reduction in blood pressure with Drug B compared to Drug A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1 mmHg reduction',
+            divisorText: '{diffBenefit} \\text{ mmHg}',
+            minBenefit: 4,
+            maxBenefit: 20,
+            stepBenefit: 1,
+            unit: ' mmHg',
+            perUnit: 1,
+            costMin: 50,
+            costMax: 1500,
+            costStep: 20,
+            rateMin: 10,
+            rateMax: 200,
+            rateStep: 5
+        },
+        {
+            intro: 'A health authority is assessing a new oncology drug (Drug B) versus the standard care (Drug A). Drug A is known to extend life expectancy by an average of {a} at a total cost of {costA}. Drug B extends life expectancy by an average of {b} at a total cost of {costB}.',
+            ask: 'What is the cost (in pounds) for each additional month of survival achieved by using Drug B? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 1 month benefit',
+            divisorText: '{diffBenefit} \\text{ months}',
+            minBenefit: 2,
+            maxBenefit: 12,
+            stepBenefit: 1,
+            unit: ' months',
+            perUnit: 1,
+            costMin: 10000,
+            costMax: 120000,
+            costStep: 5000,
+            rateMin: 1500,
+            rateMax: 15000,
+            rateStep: 500
+        },
+        {
+            intro: 'A new treatment for Multiple Sclerosis (Drug B) is being compared to the existing standard care (Drug A). Drug A reduces the average number of relapses per year by {a} at a cost of {costA}. Drug B reduces the average number of relapses by {b} per year at a cost of {costB}.',
+            ask: 'What is the cost (in pounds) for each additional 0.1 reduction in the annual relapse rate achieved by using Drug B instead of Drug A? Give your answer as a whole number.',
+            step3Label: 'Calculate cost per additional 0.1 unit',
+            divisorText: '{units} \\text{ units}',
+            minBenefit: 0.2,
+            maxBenefit: 1.0,
+            stepBenefit: 0.1,
+            unit: '',
+            perUnit: 0.1,
+            costMin: 4000,
+            costMax: 40000,
+            costStep: 1000,
+            rateMin: 500,
+            rateMax: 5000,
+            rateStep: 100
+        }
+    ];
+
+    let sc, benefitA, benefitB, diffBenefit, units, costPerUnit, incCost, costA, costB;
+
+    while (true) {
+        sc = scenarios[getRandomInt(0, scenarios.length - 1)];
+
+        const maxIdxA = Math.max(0, Math.floor((sc.maxBenefit - sc.minBenefit) / sc.stepBenefit) - 2);
+        const idxA = getRandomInt(0, maxIdxA);
+        benefitA = pickStepped(sc.minBenefit, sc.minBenefit + idxA * sc.stepBenefit, sc.stepBenefit);
+        benefitB = pickStepped(benefitA + sc.stepBenefit, sc.maxBenefit, sc.stepBenefit);
+
+        diffBenefit = roundTo(benefitB - benefitA, 4);
+        units = Math.round(roundTo(diffBenefit / sc.perUnit, 4));
+
+        if (units < 2 || units > 50) continue;
+
+        costPerUnit = pickStepped(sc.rateMin, sc.rateMax, sc.rateStep);
+        incCost = costPerUnit * units;
+        costA = pickStepped(sc.costMin, sc.costMax, sc.costStep);
+        costB = roundTo(costA + incCost, 2);
+
+        if (costB > 0) break;
+    }
+
+    const fmtBenefit = val => `${val}${sc.unit}`;
+
+    const introText = sc.intro
+        .replace('{a}', fmtBenefit(benefitA))
+        .replace('{b}', fmtBenefit(benefitB))
+        .replace('{costA}', formatPounds(costA))
+        .replace('{costB}', formatPounds(costB));
+
+    const divisorExpr = sc.divisorText
+        .replace('{diffBenefit}', String(diffBenefit))
+        .replace('{units}', String(units));
+
+    const step2Extra =
+        sc.perUnit < 1
+            ? ` <br />Since the question asks for each additional ${sc.perUnit}${sc.unit}, we note there are ${units} ${sc.perUnit}${sc.unit} units in a ${fmtBenefit(diffBenefit)} difference.`
+            : '';
+
+    const solution =
+        `**Step 1: Calculate the incremental cost** <br />` +
+        `${formatPounds(costB)} (Drug B) - ${formatPounds(costA)} (Drug A) = ${formatPounds(incCost)} <br />` +
+        `<br />` +
+        `**Step 2: Calculate the incremental benefit** <br />` +
+        `${fmtBenefit(benefitB)} (Drug B) - ${fmtBenefit(benefitA)} (Drug A) = ${fmtBenefit(diffBenefit)}${step2Extra} <br />` +
+        `<br />` +
+        `**Step 3: ${sc.step3Label}** <br />` +
+        `Using \\( \\frac{\\text{Incremental Cost}}{\\text{Incremental Benefit}} \\): <br />` +
+        `\\( \\frac{${formatPounds(incCost)}}{${divisorExpr}} = ${formatPounds(costPerUnit)} \\) <br />` +
+        `<br />` +
+        `**Answer:** ${costPerUnit}`;
+
+    return {
+        id: q_id,
+        question: `${introText} ${sc.ask}`,
+        answer: costPerUnit,
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateIncrementalCostQuestion);
+
+
+function generateLoadingBolusQuestion(q_id, roundToDecimalPlaces) {
+    const dp = typeof roundToDecimalPlaces === 'number' ? roundToDecimalPlaces : 1;
+
+    const scenarios = [
+        {
+            patientPrefix: 'A {age}-year-old patient weighing {weight} kg is admitted with a suspected acute ischaemic stroke.',
+            drug: 'alteplase',
+            dosePhrase: 'The prescribed dose of {drug} is {doseMicrog} microg/kg, with the initial {pct}% of the dose to be given as an intravenous bolus and the remainder as an infusion.',
+            supplyPhrase: 'The pharmacy prepares a {conc} mg/mL {drug} solution.',
+            ask: 'How many millilitres should be administered for the initial intravenous bolus injection? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the bolus dose (initial {pct}%)',
+            step2Label: 'Bolus mg'
+        },
+        {
+            patientPrefix: 'A {age}-year-old patient weighing {weight} kg is prescribed {drug} at a dose of {doseMicrog} microg/kg for thrombolysis.',
+            drug: 'alteplase',
+            dosePhrase: 'The clinical protocol specifies that {pct}% of the total dose is given as an initial stat injection, with the rest given as an infusion.',
+            supplyPhrase: 'The nurses have a {conc} mg/mL solution available.',
+            ask: 'How many millilitres of {drug} are required for the initial injection? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the bolus dose (initial {pct}%)',
+            step2Label: 'Bolus mg'
+        },
+        {
+            patientPrefix: 'A {age}-year-old patient weighing {weight} kg is admitted to A&E and prescribed a thrombolytic drug at a dose of {doseMicrog} microg/kg.',
+            drug: 'thrombolytic drug',
+            dosePhrase: 'The directions state that the initial {pct}% of the dose must be given by intravenous injection.',
+            supplyPhrase: 'The drug is supplied in a concentration of {conc} mg/mL.',
+            ask: 'How many millilitres should be administered for the bolus injection? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the bolus dose (initial {pct}%)',
+            step2Label: 'Bolus mg'
+        },
+        {
+            patientPrefix: 'A patient weighing {weight} kg is prescribed {drug} {doseMicrog} microg/kg for an acute clinical emergency.',
+            drug: 'alteplase',
+            dosePhrase: 'The protocol requires {pct}% of the total dose to be administered as an initial intravenous bolus.',
+            supplyPhrase: 'The solution available has a concentration of {conc} mg/mL.',
+            ask: 'What volume in millilitres should be given for this initial bolus? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the bolus dose (initial {pct}%)',
+            step2Label: 'Bolus mg'
+        },
+        {
+            patientPrefix: 'An {age}-year-old patient weighing {weight} kg is admitted with a suspected acute stroke.',
+            drug: 'alteplase',
+            dosePhrase: 'The prescribed dose of {drug} is {doseMicrog} microg/kg to be given over 60 minutes, with the initial {pct}% of the dose to be given by intravenous injection and the remainder by intravenous infusion.',
+            supplyPhrase: 'The nurses have prepared a {conc} mg/mL {drug} solution.',
+            ask: 'How many millilitres are given by intravenous injection? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the dose for intravenous injection (initial {pct}%)',
+            step2Label: 'Injection mg'
+        },
+        {
+            patientPrefix: 'A {age}-year-old patient weighing {weight} kg is prescribed {drug} at a dose of {doseMicrog} microg/kg for thrombolysis.',
+            drug: 'alteplase',
+            dosePhrase: 'The clinical guidelines specify that the initial {pct}% of the dose is given as an intravenous injection, with the rest given as an infusion.',
+            supplyPhrase: 'The available solution has a concentration of {conc} mg/mL.',
+            ask: 'How many millilitres should be administered for the initial injection? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the dose for intravenous injection (initial {pct}%)',
+            step2Label: 'Injection mg'
+        },
+        {
+            patientPrefix: 'A {age}-year-old patient weighing {weight} kg is admitted for emergency thrombolysis and is prescribed {drug} at a dose of {doseMicrog} microg/kg.',
+            drug: 'alteplase',
+            dosePhrase: 'The clinical trial protocol specifies that an initial {pct}% of the total dose should be given by intravenous injection, with the remainder given by infusion.',
+            supplyPhrase: 'The nurses prepare a {conc} mg/mL {drug} solution.',
+            ask: 'How many millilitres should be administered for the initial intravenous injection? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the dose for intravenous injection (initial {pct}%)',
+            step2Label: 'Injection mg'
+        },
+        {
+            patientPrefix: 'A patient weighing {weight} kg is prescribed a thrombolytic at a weight-based dose of {doseMicrog} microg/kg.',
+            drug: 'thrombolytic',
+            dosePhrase: 'The clinical guidelines for this specific trial require {pct}% of the dose to be given by initial intravenous injection.',
+            supplyPhrase: 'The drug is supplied at a concentration of {conc} mg/mL.',
+            ask: 'What volume in millilitres is required for this initial injection? Give your answer to one decimal place.',
+            step2Heading: 'Calculate the dose for intravenous injection (initial {pct}%)',
+            step2Label: 'Injection mg'
+        }
+    ];
+
+    const dosesMicrog = [500, 600, 750, 800, 900];
+    const percentages = [7.5, 8, 10, 12, 15, 18, 20, 25];
+    const concentrations = [1, 2, 4, 5];
+
+    let sc, age, weight, doseMicrog, pct, conc;
+    let totalMicrog, totalMg, bolusMg, volumeMl, roundedAnswer;
+
+    while (true) {
+        sc = scenarios[getRandomInt(0, scenarios.length - 1)];
+        age = getRandomInt(40, 88);
+        weight = getRandomInt(45, 105);
+        doseMicrog = dosesMicrog[getRandomInt(0, dosesMicrog.length - 1)];
+        pct = percentages[getRandomInt(0, percentages.length - 1)];
+        conc = concentrations[getRandomInt(0, concentrations.length - 1)];
+
+        totalMicrog = weight * doseMicrog;
+        totalMg = roundTo(totalMicrog / 1000, 4);
+        bolusMg = roundTo(totalMg * (pct / 100), 4);
+        volumeMl = roundTo(bolusMg / conc, 6);
+        roundedAnswer = roundTo(volumeMl, dp);
+
+        // Keep denominator/multiplier ratios non-trivial and avoid zero/tricky boundary rounding
+        const exactAtDp = Math.abs(volumeMl - roundedAnswer) < 1e-9;
+        const halfwayCase = Math.abs(Math.abs(volumeMl * Math.pow(10, dp)) % 1 - 0.5) < 1e-6;
+        if (roundedAnswer > 0 && (!exactAtDp || halfwayCase)) break;
+    }
+
+    const pctFraction = roundTo(pct / 100, 4);
+    const formattedAnswer = roundedAnswer.toFixed(dp);
+    const needsRoundingNote = Math.abs(volumeMl - roundedAnswer) >= 1e-9;
+
+    const fill = str =>
+        str
+            .replace(/\{age\}/g, String(age))
+            .replace(/\{weight\}/g, String(weight))
+            .replace(/\{drug\}/g, sc.drug)
+            .replace(/\{doseMicrog\}/g, String(doseMicrog))
+            .replace(/\{pct\}/g, String(pct));
+
+    const questionText = `${fill(sc.patientPrefix)} ${fill(sc.dosePhrase)} ${fill(sc.supplyPhrase).replace('{conc}', String(conc))} ${fill(sc.ask)}`;
+    const step2Head = fill(sc.step2Heading);
+    const answerLine = needsRoundingNote
+        ? `**Answer:** ${formattedAnswer} (Rounded to one decimal place)`
+        : `**Answer:** ${formattedAnswer}`;
+
+    const solution =
+        `**Step 1: Calculate the total dose (Need)** <br />` +
+        `Total microg = ${weight} kg x ${doseMicrog} microg/kg = ${formatNumberWithCommas(totalMicrog)} microg <br />` +
+        `Total mg = ${formatNumberWithCommas(totalMicrog)} / 1,000 = ${totalMg} mg <br />` +
+        `<br />` +
+        `**Step 2: ${step2Head}** <br />` +
+        `${sc.step2Label} = ${totalMg} mg x ${pctFraction} = ${bolusMg} mg <br />` +
+        `<br />` +
+        `**Step 3: Using \\( \\frac{\\text{Need}}{\\text{Have}} \\times \\text{Supplied In} \\)** <br />` +
+        `\\( \\frac{${bolusMg} \\text{ mg}}{${conc} \\text{ mg}} \\times 1 \\text{ mL} = ${volumeMl} \\text{ mL} \\) <br />` +
+        `<br />` +
+        `${answerLine}`;
+
+    return {
+        id: q_id,
+        question: questionText,
+        answer: Number(formattedAnswer),
+        solution
+    };
+}
+
+window.CurrentTestGenerators.push(generateLoadingBolusQuestion);
