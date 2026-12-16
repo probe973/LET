@@ -1823,7 +1823,7 @@ function generateHalfLifeTherapeuticRange(q_id, roundToDecimalPlaces) {
 window.CurrentTestGenerators.push(generateHalfLifeTherapeuticRange);
 
 
-window.CurrentTestGenerators.push(function () {
+function generateImmunoglobulinInfusionDuration(q_id, roundToDecimalPlaces) {
   const round = (val, decimals = 4) =>
     typeof roundTo === "function"
       ? roundTo(val, decimals)
@@ -1841,21 +1841,17 @@ window.CurrentTestGenerators.push(function () {
 
   const pick = (arr) => arr[randInt(0, arr.length - 1)];
 
-  // Algorithmic patient & clinical parameters
   const age = randInt(20, 88);
   const sex = pick(["man", "woman", "lady"]);
   const weightKg = randInt(42, 110);
 
-  // Concentration % w/v (g per 100 mL): 5%, 10%, or 20%
   const concentrationPct = pick([5, 10, 10, 20]);
   const gramsPer100mL = concentrationPct;
 
-  // Dose in g/kg (0.20 to 0.80 in 0.05 g/kg steps)
   const dosePerKg = round(randInt(4, 16) * 0.05, 2);
   const totalDoseG = round(weightKg * dosePerKg, 4);
   const totalVolumeML = round((totalDoseG / gramsPer100mL) * 100, 4);
 
-  // Weighted timed phase count: 3 phases as the norm (~70%), with occasional 1 (~10%) or 2 (~20%) timed phases
   const phaseRoll = randInt(1, 10);
   const numTimedPhases = phaseRoll === 1 ? 1 : phaseRoll <= 3 ? 2 : 3;
 
@@ -1927,7 +1923,7 @@ window.CurrentTestGenerators.push(function () {
 
   const timedMinutesSum = timedPhases.reduce((acc, p) => acc + p.mins, 0);
   const exactTotalMins = round(timedMinutesSum + remainderMins, 4);
-  const answer = Math.ceil(exactTotalMins);
+  const answer = Math.round(exactTotalMins);
 
   const phaseClauses = timedPhases.map((p, idx) => {
     const prefix = idx === 0 ? "set at" : "then";
@@ -1938,7 +1934,7 @@ window.CurrentTestGenerators.push(function () {
     `A ${age}-year-old ${sex} weighing ${weightKg} kg is prescribed an infusion of Immunoglobulin ${concentrationPct}% at a dose of ${formatNum(dosePerKg, 2)} g/kg. ` +
     `The infusion rate is ${phaseClauses.join(", ")}, ` +
     `and finally ${formatNum(rFinal, 1)} mL/kg/hr for the remainder of the infusion. ` +
-    `What is the total infusion duration in minutes? Round your answer up to the nearest whole minute.`;
+    `What is the total infusion duration in minutes? Round your answer to the nearest whole minute.`;
 
   const phaseSolutionLines = timedPhases.map(
     (p) =>
@@ -1964,20 +1960,20 @@ window.CurrentTestGenerators.push(function () {
     `Final rate: ${formatNum(rFinal, 1)} mL/kg/hr × ${weightKg} kg = ${formatNum(finalRateMlHr, 1)} mL/hr <br />`,
     `Remainder time: \\( \\frac{${formatNum(remainingVolML, 2)} \\text{ mL}}{${formatNum(finalRateMlHr, 1)} \\text{ mL/hr}} \\times 60 \\text{ mins} = ${formatNum(remainderMins, 3)} \\text{ mins} \\) <br />`,
     `Total duration: ${durationAdditionStr} + ${formatNum(remainderMins, 3)} = ${formatNum(exactTotalMins, 3)} mins <br />`,
-    `Rounding up to the nearest whole minute gives ${answer} mins. <br />`,
+    `Rounding to the nearest whole minute gives ${answer} mins. <br />`,
     `<br />`,
     `**Answer:** ${answer}`
   ].join("\n");
 
   return {
+    id: q_id,
     question,
     answer,
     solution
   };
-});
+}
+window.CurrentTestGenerators.push(generateImmunoglobulinInfusionDuration);
 
-
-window.CurrentTestGenerators = window.CurrentTestGenerators || [];
 
 window.CurrentTestGenerators.push(function () {
   function pick(arr) {

@@ -27,6 +27,15 @@ mj: 0
         </div>
     </a>
     
+    <a href="{{ "/study/guides/probability" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>Probability</h3>
+                <p>Guides related to calculating probabilities</p>
+            </div>
+        </div>
+    </a>
+    
     <a href="{{ "/study/guides/statistics" | relative_url }}" class="card">
         <div class="card-content">
             <div class="card-text">

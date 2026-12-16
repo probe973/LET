@@ -1,0 +1,350 @@
+<div class="explanation" markdown="1">
+
+A **Venn diagram** is a visual way to show how different groups (or **sets**) of outcomes overlap. In probability, Venn diagrams help us organise information and calculate the probability of combined events.
+
+## Parts of a Venn Diagram
+
+<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto; font-family: sans-serif;">
+  <rect x="10" y="10" width="340" height="200" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+  <text x="24" y="34" font-size="16" font-weight="bold" fill="#334155">&#958;</text>
+  <circle cx="145" cy="115" r="62" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="2" />
+  <circle cx="215" cy="115" r="62" fill="#f59e0b" fill-opacity="0.2" stroke="#d97706" stroke-width="2" />
+  <text x="122" y="46" font-size="15" font-weight="bold" fill="#1d4ed8">A</text>
+  <text x="230" y="46" font-size="15" font-weight="bold" fill="#b45309">B</text>
+  <text x="115" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">Only A</text>
+  <text x="180" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">Both</text>
+  <text x="245" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">Only B</text>
+  <text x="305" y="196" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">Neither</text>
+</svg>
+
+* **The Rectangle ($\xi$):** Represents the **universal set**—every single possible outcome.
+* **The Circles ($A$ and $B$):** Each circle represents a specific event.
+* **The Overlap:** Represents outcomes where **both** events $A$ and $B$ happen at the same time.
+* **Outside the Circles:** Represents outcomes where **neither** $A$ nor $B$ happens.
+
+## Key Set Notation
+
+When working with Venn diagrams, mathematicians use specific symbols to describe different regions:
+
+* $P(A \cap B)$ **— Intersection ("AND"):** The probability that **both** $A$ and $B$ happen (the overlapping middle section).
+* $P(A \cup B)$ **— Union ("OR"):** The probability that $A$ happens, $B$ happens, or **both** happen (everything inside either circle).
+* $P(A')$ **— Complement ("NOT"):** The probability that event $A$ does **not** happen (everything outside circle $A$).
+
+## Worked Example: Numbers from $1$ to $10$
+
+A number is chosen at random from the whole numbers $1$ to $10$:
+
+$$
+\xi = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}
+$$
+
+Let:
+
+* **Event $E$:** The number is **even** $\{2, 4, 6, 8, 10\}$
+* **Event $M$:** The number is a **multiple of $3$** $\{3, 6, 9\}$
+
+### Step 1: Place the numbers into the Venn diagram
+
+* $6$ is both even and a multiple of $3$, so it goes in the **middle overlap**.
+* $2, 4, 8, 10$ are only even, so they go in the left part of circle $E$.
+* $3, 9$ are only multiples of $3$, so they go in the right part of circle $M$.
+* $1, 5, 7$ are neither, so they go **outside the circles** inside the rectangle.
+
+<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto; font-family: sans-serif;">
+  <rect x="10" y="10" width="340" height="200" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+  <text x="24" y="34" font-size="16" font-weight="bold" fill="#334155">&#958;</text>
+  <circle cx="145" cy="115" r="62" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="2" />
+  <circle cx="215" cy="115" r="62" fill="#f59e0b" fill-opacity="0.2" stroke="#d97706" stroke-width="2" />
+  <text x="122" y="46" font-size="15" font-weight="bold" fill="#1d4ed8">E</text>
+  <text x="230" y="46" font-size="15" font-weight="bold" fill="#b45309">M</text>
+  <text x="115" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">2, 4, 8, 10</text>
+  <text x="180" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">6</text>
+  <text x="245" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">3, 9</text>
+  <text x="305" y="196" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">1, 5, 7</text>
+</svg>
+
+### Step 2: Calculate Probabilities (Fractions & Decimals)
+
+There are $10$ numbers in total, so every probability starts with a denominator of $10$:
+
+1. **Find $P(E \cap M)$** *(even AND a multiple of $3$)*:
+   There is only $1$ number in the overlap ($\{6\}$).
+
+   $$
+   P(E \cap M) = \frac{1}{10} = 0.1
+   $$
+
+2. **Find $P(E \cup M)$** *(even OR a multiple of $3$)*:
+   Count all numbers inside either circle ($\{2, 4, 6, 8, 10, 3, 9\}$ $\rightarrow$ $7$ numbers).
+
+   $$
+   P(E \cup M) = \frac{7}{10} = 0.7
+   $$
+
+3. **Find $P(E')$** *(NOT an even number)*:
+   Count all numbers outside circle $E$ ($\{3, 9, 1, 5, 7\}$ $\rightarrow$ $5$ numbers).
+
+   $$
+   P(E') = \frac{5}{10} = \frac{1}{2} = 0.5
+   $$
+
+---
+
+## Venn Diagrams with Frequencies
+
+Sometimes a Venn diagram shows **frequencies** (counts of how many items or people fall into each region) instead of listing individual items. When working with frequencies, each number represents a **total** for that specific region.
+
+### Example 1: Survey of $40$ Students
+
+In a class of $40$ students, each student was asked whether they study **French (**$F$**)** or **Spanish (**$S$**)**:
+
+* $14$ students study **only French**.
+
+* $8$ students study **both French and Spanish**.
+
+* $11$ students study **only Spanish**.
+
+* The remaining students study **neither** language.
+
+
+<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto; font-family: sans-serif;">
+  <rect x="10" y="10" width="340" height="200" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+  <text x="24" y="34" font-size="16" font-weight="bold" fill="#334155">ξ</text>
+  <circle cx="145" cy="115" r="62" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="2" />
+  <circle cx="215" cy="115" r="62" fill="#f59e0b" fill-opacity="0.2" stroke="#d97706" stroke-width="2" />
+  <text x="122" y="46" font-size="15" font-weight="bold" fill="#1d4ed8">F</text>
+  <text x="230" y="46" font-size="15" font-weight="bold" fill="#b45309">S</text>
+  <text x="112" y="119" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">14</text>
+  <text x="180" y="119" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">8</text>
+  <text x="248" y="119" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">11</text>
+  <text x="305" y="196" font-size="14" font-weight="bold" fill="#334155" text-anchor="middle">7</text>
+</svg>
+
+
+### Finding Totals from Frequencies
+
+* **How many study neither?** Subtract the known regions from the total of $40$:
+
+  $$
+  40 - (14 + 8 + 11) = 40 - 33 = 7
+  $$
+
+* **Total studying French:** Add the "only French" and "both" regions together (do not forget the overlap):
+
+  $$
+  14 + 8 = 22
+  $$
+
+* **Total studying at least one language (**$F \cup S$**):** Add all three sections inside the circles:
+
+  $$
+  14 + 8 + 11 = 33
+  $$
+
+### Probability Questions & Solutions (Survey of $40$ Students)
+
+A student is chosen at random from the class of $40$.
+
+1. **Find the probability that the student studies French.**
+   * Add the "only French" and "both" regions to get $14 + 8 = 22$ students out of $40$:
+
+     $$
+     P(F) = \frac{22}{40} = \frac{11}{20} = 0.55
+     $$
+
+2. **Find the probability that the student studies at least one language.**
+   * Add all three sections inside the circles to get $14 + 8 + 11 = 33$ students out of $40$:
+
+     $$
+     P(F \cup S) = \frac{33}{40} = 0.825
+     $$
+
+3. **Find the probability that the student does not study Spanish.**
+   * Add the regions outside circle $S$: $14$ (French only) plus $7$ (neither) equals $21$ students out of $40$:
+
+     $$
+     P(S') = \frac{21}{40} = 0.525
+     $$
+
+4. **Given that the student studies French, find the probability that they also study Spanish.**
+   * Restrict the sample space to the $22$ students in circle $F$, of whom $8$ are in the overlap:
+
+     $$
+     P(S \mid F) = \frac{8}{22} = \frac{4}{11}
+     $$
+
+### Example 2: Club Membership
+
+In a group of $50$ students, each student was asked whether they are in the **Chess Club (**$C$**)** or the **Drama Club (**$D$**)**:
+
+* $24$ students are in the **Chess Club** ($n(C) = 24$).
+
+* $18$ students are in the **Drama Club** ($n(D) = 18$).
+
+* $6$ students are in **both** the Chess Club and the Drama Club ($n(C \cap D) = 6$).
+
+#### Notation: What does $n(\dots)$ mean?
+
+In set notation, $n(\text{set})$ means **the number of items (or people) in that set**. So:
+
+* $n(C) = 24$ means there are $24$ students in circle $C$ altogether.
+
+* $n(D) = 18$ means there are $18$ students in circle $D$ altogether.
+
+* $n(C \cap D) = 6$ means there are $6$ students in the overlap where $C$ and $D$ meet.
+
+#### Why do we subtract $6$?
+
+The total $n(C) = 24$ includes **everyone** in circle $C$—both the students who are *only* in Chess Club and the $6$ students who are also in Drama Club. If you put $24$ in the left section and $6$ in the middle overlap, you would be counting those $6$ students twice and making circle $C$ hold $24 + 6 = 30$ students instead of $24$. Subtracting $6$ removes the overlap so you only count the students who are *only* in that club.
+
+To find the values for each region of the Venn diagram:
+
+* **Chess only:** $24 - 6 = 18$
+
+* **Drama only:** $18 - 6 = 12$
+
+* **Neither:** $50 - (18 + 6 + 12) = 50 - 36 = 14$
+
+
+<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto; font-family: sans-serif;">
+  <rect x="10" y="10" width="340" height="200" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+  <text x="24" y="34" font-size="16" font-weight="bold" fill="#334155">ξ</text>
+  <circle cx="145" cy="115" r="62" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="2" />
+  <circle cx="215" cy="115" r="62" fill="#f59e0b" fill-opacity="0.2" stroke="#d97706" stroke-width="2" />
+  <text x="122" y="46" font-size="15" font-weight="bold" fill="#1d4ed8">C</text>
+  <text x="230" y="46" font-size="15" font-weight="bold" fill="#b45309">D</text>
+  <text x="112" y="119" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">18</text>
+  <text x="180" y="119" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">6</text>
+  <text x="248" y="119" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">12</text>
+  <text x="305" y="196" font-size="14" font-weight="bold" fill="#334155" text-anchor="middle">14</text>
+</svg>
+
+
+### Probability Questions & Solutions (Club Membership)
+
+A student is chosen at random from the group of $50$.
+
+1. **Find the probability that the student is in at least one of the two clubs.**
+   * Add all three regions inside the circles: $18 + 6 + 12 = 36$ students out of $50$:
+
+     $$
+     P(C \cup D) = \frac{36}{50} = \frac{18}{25} = 0.72
+     $$
+
+2. **Find the probability that the student is in the Drama Club only.**
+   * There are $12$ students in the "Drama only" region out of $50$:
+
+     $$
+     P(D \cap C') = \frac{12}{50} = \frac{6}{25} = 0.24
+     $$
+
+3. **Find the probability that the student is in neither club.**
+   * There are $14$ students outside both circles out of $50$:
+
+     $$
+     P((C \cup D)') = \frac{14}{50} = \frac{7}{25} = 0.28
+     $$
+
+4. **Given that the student is in the Drama Club, find the probability that they are also in the Chess Club.**
+   * Restrict the sample space to the $18$ students in circle $D$, of whom $6$ are in the overlap:
+
+     $$
+     P(C \mid D) = \frac{6}{18} = \frac{1}{3}
+     $$
+
+## Venn Diagrams with Probabilities
+
+Instead of raw counts, a Venn diagram can show **probabilities** directly inside each region. When a Venn diagram uses probabilities, all regions inside the universal set must add up to $1$.
+
+### Example: Probability Venn Diagram
+
+A random selection has outcomes governed by events $A$ and $B$:
+
+* $P(A) = 0.40$
+
+* $P(B) = 0.50$
+
+* $P(A \cap B) = 0.15$
+
+Subtract the overlap $P(A \cap B) = 0.15$ so you do not double-count it:
+
+* $A$ **only:** $0.40 - 0.15 = 0.25$
+
+* $B$ **only:** $0.50 - 0.15 = 0.35$
+
+* **Neither:** $1 - (0.25 + 0.15 + 0.35) = 1 - 0.75 = 0.25$
+
+
+<svg width="360" height="220" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto; font-family: sans-serif;">
+  <rect x="10" y="10" width="340" height="200" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+  <text x="24" y="34" font-size="16" font-weight="bold" fill="#334155">ξ</text>
+  <circle cx="145" cy="115" r="62" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="2" />
+  <circle cx="215" cy="115" r="62" fill="#f59e0b" fill-opacity="0.2" stroke="#d97706" stroke-width="2" />
+  <text x="122" y="46" font-size="15" font-weight="bold" fill="#1d4ed8">A</text>
+  <text x="230" y="46" font-size="15" font-weight="bold" fill="#b45309">B</text>
+  <text x="112" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">0.25</text>
+  <text x="180" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">0.15</text>
+  <text x="248" y="119" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">0.35</text>
+  <text x="305" y="196" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">0.25</text>
+</svg>
+
+
+### Calculating Probabilities from the Diagram
+
+* **Finding the missing "neither" probability:** Since total probability equals $1$:
+
+  $$
+  1 - (0.25 + 0.15 + 0.35) = 1 - 0.75 = 0.25
+  $$
+
+* $P(A)$**:** Already given as $0.40$, or check by adding $A$ only and the intersection:
+
+  $$
+  P(A) = 0.25 + 0.15 = 0.40
+  $$
+
+* $P(A \cup B)$**:** Add all probabilities inside either circle:
+
+  $$
+  P(A \cup B) = 0.25 + 0.15 + 0.35 = 0.75
+  $$
+
+* $P(B')$**:** Add everything outside circle $B$ ($0.25$ for $A$ only plus $0.25$ outside both):
+
+  $$
+  P(B') = 0.25 + 0.25 = 0.50
+  $$
+
+### Probability Questions & Solutions (Probability Venn Diagram)
+
+Using the Venn diagram above for events $A$ and $B$:
+
+1. **Find the probability that** $A$ **or** $B$ **(or both) occurs.**
+   * Add all three probabilities inside the circles:
+
+     $$
+     P(A \cup B) = 0.25 + 0.15 + 0.35 = 0.75
+     $$
+
+2. **Find the probability that** $B$ **does not occur.**
+   * Add the probabilities outside circle $B$ ($A$ only plus neither):
+
+     $$
+     P(B') = 0.25 + 0.25 = 0.50
+     $$
+
+3. **Find the probability that neither** $A$ **nor** $B$ **occurs.**
+   * Subtract the sum of the three inner probabilities from $1$:
+
+     $$
+     P((A \cup B)') = 1 - (0.25 + 0.15 + 0.35) = 0.25
+     $$
+
+4. **Given that** $A$ **occurs, find the probability that** $B$ **also occurs.**
+   * Divide the intersection probability by $P(A)$:
+
+     $$
+     P(B \mid A) = \frac{0.15}{0.40} = \frac{3}{8} = 0.375
+     $$
+
+</div>
