@@ -1,0 +1,499 @@
+<link rel="stylesheet" href="{{ '/assets/css/twopic.css' | relative_url }}">
+
+During this guide you will see the following notations:
+
+$\cup$ - **union**, which in non-maths language is considered to mean **or**
+
+$\cap$ - **intersection**, which in non-maths language is considered to mean **and**
+
+$A' \text{ or } \bar{A}$ - **complement of A**, this means **A didn't occur**
+
+$\vert$ - **given** - so $P(A \vert B)$ means **probability of A given B has occurred**
+
+## The Complement Formula
+
+Probabilities add up to 1. So if you know the probability of an event occurring you can work out the probability of the event not occurring by subtracting it from 1. This is known as the complement of the event.
+
+So given any event, say A:
+
+$$P(A') = 1 - P(A)$$
+
+---
+
+## The Addition OR Formula
+
+Consider two events, A and B.  For example, A may represent the bus being late, B may represent it is raining. For this part of the guide we will just use generic A and B.
+
+Using Venn diagrams, we can consider the parts that represent the event A and the event B:
+
+<div class="row">
+    <div class="column">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="100%" height="auto" role="img" aria-labelledby="title-pa desc-pa1">
+  <title id="title-pa1">Venn diagram showing P(A)</title>
+  <desc id="desc-pa1">A rectangle representing the sample space containing two overlapping circles A and B, with circle A shaded and P(A) written underneath.</desc>
+
+  <style>
+    .space-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+    .set-label { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .caption { font-family: system-ui, -apple-system, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+  </style>
+
+  
+  <rect x="20" y="16" width="280" height="190" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <text x="32" y="36" class="space-label">ξ</text>
+
+  
+  <circle cx="128" cy="112" r="58" fill="#3b82f6" fill-opacity="0.45" />
+
+  
+  <circle cx="128" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+  <circle cx="192" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+
+  
+  <text x="96" y="112" class="set-label">A</text>
+  <text x="224" y="112" class="set-label">B</text>
+
+  
+  <text x="160" y="238" class="caption">P(A)</text>
+</svg>
+    </div>
+
+    <div class="column">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="100%" height="auto" role="img" aria-labelledby="title-pb2 desc-pb2">
+  <title id="title-pb2">Venn diagram showing P(B)</title>
+  <desc id="desc-pb2">A rectangle representing the sample space containing two overlapping circles A and B, with circle B shaded and P(B) written underneath.</desc>
+
+  <style>
+    .space-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+    .set-label { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .caption { font-family: system-ui, -apple-system, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+  </style>
+
+  
+  <rect x="20" y="16" width="280" height="190" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <text x="32" y="36" class="space-label">ξ</text>
+
+  
+  <circle cx="192" cy="112" r="58" fill="#10b981" fill-opacity="0.45" />
+
+  
+  <circle cx="128" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+  <circle cx="192" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+
+  
+  <text x="96" y="112" class="set-label">A</text>
+  <text x="224" y="112" class="set-label">B</text>
+
+  
+  <text x="160" y="238" class="caption">P(B)</text>
+</svg>
+
+    </div>
+
+</div>
+
+If you wanted to consider the probability of events **A or B occurring**, you would be interested in the area that covers all of circle A and all of circle B. Note that adding these probabilities together would include the overlap of the A and B circles, called the **intersection** twice (because it is included in the A part and is included again in the B part). 
+
+<div class="row">
+    <div class="column">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="100%" height="auto" role="img" aria-labelledby="title-pab-union1 desc-pab-union1">
+  <title id="title-pab-union1">Venn diagram showing P(A union B)</title>
+  <desc id="desc-pab-union1">A rectangle representing the sample space containing two overlapping circles A and B, with the entire union of A and B shaded evenly and P(A ∪ B) written underneath.</desc>
+
+  <style>
+    .space-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+    .set-label { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .caption { font-family: system-ui, -apple-system, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+  </style>
+
+  
+  <rect x="20" y="16" width="280" height="190" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <text x="32" y="36" class="space-label">ξ</text>
+
+  
+  <g opacity="0.45">
+    <circle cx="128" cy="112" r="58" fill="#f59e0b" />
+    <circle cx="192" cy="112" r="58" fill="#f59e0b" />
+  </g>
+
+  
+  <circle cx="128" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+  <circle cx="192" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+
+  
+  <text x="96" y="112" class="set-label">A</text>
+  <text x="224" y="112" class="set-label">B</text>
+
+  
+  <text x="160" y="238" class="caption">P(A ∪ B)</text>
+</svg>
+
+    </div>
+    <div class="column">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="100%" height="auto" role="img" aria-labelledby="title-pab-int1 desc-pab-int1">
+  <title id="title-pab-int1">Venn diagram showing P(A intersection B)</title>
+  <desc id="desc-pab-int1">A rectangle representing the sample space containing two overlapping circles A and B, with only the overlapping intersection of A and B shaded and P(A ∩ B) written underneath.</desc>
+
+  <style>
+    .space-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+    .set-label { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .caption { font-family: system-ui, -apple-system, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+  </style>
+
+  <defs>
+    <clipPath id="clip-circle-a">
+      <circle cx="128" cy="112" r="58" />
+    </clipPath>
+  </defs>
+
+  
+  <rect x="20" y="16" width="280" height="190" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <text x="32" y="36" class="space-label">ξ</text>
+
+  
+  <g clip-path="url(#clip-circle-a)">
+    <circle cx="192" cy="112" r="58" fill="#8b5cf6" fill-opacity="0.55" />
+  </g>
+
+  
+  <circle cx="128" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+  <circle cx="192" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+
+  
+  <text x="96" y="112" class="set-label">A</text>
+  <text x="224" y="112" class="set-label">B</text>
+
+  
+  <text x="160" y="238" class="caption">P(A ∩ B)</text>
+</svg>
+    </div>
+
+
+</div>
+
+The notation being used:
+
+$P(A \cup B)$ - this is called the **union** of A and B, and represents A OR B occurring
+
+$P(A \cap B)$ - this is the **intersection** of A and B, and represents A AND B occurring
+
+From these Venn diagrams, it can be seen that:
+
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B)$$
+
+### Example 1
+
+At a workplace it is known that 45% use the work canteen for lunch. It is also known that 60% drive to work. 35% of the workforce use both the canteen for lunch and drive to work.
+
+What is the probability that a randomly selected person from the workforce drives to work or uses the canteen?
+
+#### Solution
+
+Let C = 'uses canteen'
+
+Let D = 'drives to work'
+
+$$P(C \cup D) = P(C) + P(D) - P(C \cap D) = 0.45 + 0.6 - 0.35 = 0.7$$
+
+### Example 2
+
+At a school, 48% of students study a French language course and 45% of students study a German language course. 93% of students study French or German.
+
+What is the probability that a randomly selected student:
+
+>i Does not study French?
+
+>ii Studies French and German?
+
+>iii Does not study either of the languages?
+
+#### Solution
+
+Let F = 'Studies French'
+
+Let G = 'Studies German'
+
+i
+
+$$P(F') = 1 - P(F) = 1 - 0.48 = 0.52$$
+
+52% of students do not study French.
+
+ii
+
+$$P(F \cup G) = P(F) + P(G) - P(F \cap G)$$
+
+$$ \implies 0.93 = 0.48 + 0.45 - P(F \cap G)$$
+
+$$ \implies P(F \cap G) =  0.48 + 0.45 - 0.93 = 0$$
+
+No students study both French and German at the school. These events are known as **mutually exclusive**.
+
+iii
+
+Not studying either of the languages is the complement of studying French or German:
+
+$$ P(F' \cap G') = 1 - P(F \cup G) = 1 - 0.93 = 0.07$$
+
+### DeMorgan's Law
+
+The last example gave a very useful formula, called **DeMorgan's Law**:
+
+$$P(A' \cap B') = 1 - P(A \cup B)$$
+
+---
+
+## Mutually Exclusive Events
+
+Two events, A and B, are considered **mutually exclusive** if the probability of both A and B occurring is zero.
+
+$$P(A \cap B) = 0 $$
+
+Therefore for mutually exclusive events:
+
+$$P(A \cup B) = P(A)+P(B)$$
+
+---
+
+## Conditional Probability
+
+Conditional probability questions occur when you have information about an event already occurring. Consider two events A and B. If you want to know the probability that A occurs **given** B has occurred, then we are only considering the space that represents B occurring. Within this space we are only considering the part that includes A, which will be $P(A \cap B)$.
+
+<div class="row">
+    <div class="column">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="100%" height="auto" role="img" aria-labelledby="title-pb2 desc-pb2">
+  <title id="title-pb2">Venn diagram showing P(B)</title>
+  <desc id="desc-pb2">A rectangle representing the sample space containing two overlapping circles A and B, with circle B shaded and P(B) written underneath.</desc>
+
+  <style>
+    .space-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+    .set-label { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .caption { font-family: system-ui, -apple-system, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+  </style>
+
+  
+  <rect x="20" y="16" width="280" height="190" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <text x="32" y="36" class="space-label">ξ</text>
+
+  
+  <circle cx="192" cy="112" r="58" fill="#10b981" fill-opacity="0.45" />
+
+  
+  <circle cx="128" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+  <circle cx="192" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+
+  
+  <text x="96" y="112" class="set-label">A</text>
+  <text x="224" y="112" class="set-label">B</text>
+
+  
+  <text x="160" y="238" class="caption">P(B)</text>
+</svg>
+
+    </div>
+    <div class="column">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="100%" height="auto" role="img" aria-labelledby="title-pab-int2 desc-pab-int2">
+  <title id="title-pab-int2">Venn diagram showing P(A intersection B)</title>
+  <desc id="desc-pab-int2">A rectangle representing the sample space containing two overlapping circles A and B, with only the overlapping intersection of A and B shaded and P(A ∩ B) written underneath.</desc>
+
+  <style>
+    .space-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+    .set-label { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+    .caption { font-family: system-ui, -apple-system, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+  </style>
+
+  <defs>
+    <clipPath id="clip-circle-a">
+      <circle cx="128" cy="112" r="58" />
+    </clipPath>
+  </defs>
+
+  
+  <rect x="20" y="16" width="280" height="190" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <text x="32" y="36" class="space-label">ξ</text>
+
+  
+  <g clip-path="url(#clip-circle-a)">
+    <circle cx="192" cy="112" r="58" fill="#8b5cf6" fill-opacity="0.55" />
+  </g>
+
+  
+  <circle cx="128" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+  <circle cx="192" cy="112" r="58" fill="none" stroke="#1e293b" stroke-width="2" />
+
+  
+  <text x="96" y="112" class="set-label">A</text>
+  <text x="224" y="112" class="set-label">B</text>
+
+  
+  <text x="160" y="238" class="caption">P(A ∩ B)</text>
+</svg>
+    </div>
+
+
+</div>
+
+You may see $P(A \text{ given } B)$ written as $P(A \vert B)$
+
+$$P(A \vert B) = \frac{P(A \cap B)}{P(B)}$$
+
+### Example 3
+
+It is known that for two events A and B:
+
+> $P(A) = 0.55$
+
+> $P(B) = 0.25$
+
+> $P(A \cup B) = 0.75$
+
+Find $P(A \vert B)$
+
+#### Solution
+
+First find the intersection $P(A \cap B)$:
+
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B)$$
+
+$$ \implies P(A \cap B) = 0.55 + 0.25 - 0.75 = 0.05 $$
+
+Now:
+
+$$P(A \vert B) = \frac{P(A \cap B)}{P(B)} = \frac{0.05}{0.25} = 0.2 $$
+
+### Example 4
+
+In a particular city it is known that $\frac{3}{5}$ own a car and $\frac{1}{4}$ own a particular word board game. $\frac{7}{10}$ own at least one of the car or the board game.
+
+Given that a person selected at random owns a word board game, what is the probability that they own a car?
+
+#### Solution
+
+Let C = 'Owns a car'
+
+Let G = 'Owns the board game'
+
+$$P(C \cap G) = P(C) + P(G) - P(C \cup G) = \frac{3}{5} + \frac{1}{4} - \frac{7}{10} = \frac{12 + 5 - 14}{20} = \frac{3}{20}$$
+
+$$P(C \vert G) = \frac{P(C \cap G)}{P(G)} = \frac{3/20}{1/4} = \frac{3}{20} \times \frac{4}{1} = \frac{12}{20} = \frac{3}{5}$$
+
+Note in this example 
+
+$$P(C) = P(C \vert G) = \frac{3}{5}$$ 
+
+In other words, the probability of owning a car was not changed given you knew they owned the board game. When this happens the two events are called **independent**.
+
+---
+
+## The Multiplication AND Formula
+
+Rearranging the conditional probability formula gives us a formula to find the probability of A and B occurring:
+
+$$P(A \cap B) = P(A \vert B)P(B)$$
+
+### Independent Events
+
+If events A and B are independent, then $P(A \vert B) = P(A)$, i.e. event B occurring did not change the probability of event A.
+
+In this case we have:
+
+$$P(A \cap B) = P(A)P(B)$$
+
+---
+
+## Bayes' Theorem
+
+Consider the probability formulas for two events A and B:
+
+$$P(A \vert B) = \frac{P(A \cap B)}{P(B)}$$
+
+And also, by changing the letters:
+
+$$P(B \vert A) = \frac{P(B \cap A)}{P(A)}$$
+
+Given that the event A and B is identical to the event B and A, then:
+
+$$P(A \cap B) = P(B \cap A)$$
+
+So, rearranging to the AND formula for both gives:
+
+$$P(A \cap B) = P(A \vert B)P(B)$$
+
+$$P(A \cap B) = P(B \vert A)P(A)$$
+
+Therefore, given these two equations above are both equal to A and B:
+
+$$ P(A \vert B)P(B) = P(B \vert A)P(A)$$
+
+$$ \implies P(A \vert B) = \frac{P(B \vert A)P(A)}{P(B)}$$
+
+This final formula is **Bayes' Theorem**.
+
+### Example 5
+
+It is known that 2% of a population has a disease. A test is devised to see if a person has the disease and it is known that 10% of people have been testing positive. It is also known that given a person does have the disease, the probability that they test positive is 95%.
+
+A person has just tested positive for the disease. What is the probability that they have the disease?
+
+Find also the probability that, given a person got a negative result on the test, they don't have the disease
+
+#### Solution
+
+Let D = 'has the disease'
+
+Let X = 'tests positive for the disease'
+
+Then the question gives us:
+
+> $P(D) = 0.02$
+
+> $P(X) = 0.1$
+
+> $P(X \vert D) = 0.95$
+
+Now we have additional information that a person has tested positive, what is the updated probability for them having the disease?
+
+$$P(D \vert X) = \frac{P(X \vert D)P(D)}{P(X)} = \frac{0.95 \times 0.02}{0.1} = 0.19$$
+
+**Given the person has a positive test result, the probability they have this disease is 19%.**
+
+For the second part, you are being asked to find $P(D' \vert X')$, and we know:
+
+$$P(D' \vert X') = \frac{P(D' \cap X')}{P(X')}$$
+
+So, the denominator can be found using:
+
+$$P(X') = 1 - P(X) = 1 - 0.1 = 0.9$$
+
+For the numerator, you could use (see earlier formula):
+
+$$P(D' \cap X') = 1 - P(D \cup X)$$
+
+And using:
+
+$$P(D \cup X) = P(D) + P(X) - P(D \cap X)$$
+
+where:
+
+$$P(D \cap X) = P(X \vert D)P(D)$$
+
+So:
+
+$$P(D \cap X) = 0.95 \times 0.02 = 0.019$$
+
+$$P(D \cup X) = 0.02 + 0.1 - 0.019 = 0.101$$
+
+$$P(D' \cap X') = 1 - 0.101 = 0.899$$
+
+$$P(D' \vert X') = \frac{0.899}{0.9} \approx 0.999$$
+
+**For these tests, a negative result means it is almost certain that they do not have the disease**
+
+
+

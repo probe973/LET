@@ -28,6 +28,15 @@ mj: 0
             </div>
         </div>
     </a>
+    
+    <a href="{{ "/study/guides/probability/formula" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>Probability Formulas</h3>
+                <p>Probability formulas for OR and for AND, as well as conditional probability and Bayes' Theorem</p>
+            </div>
+        </div>
+    </a>
 
 
 </div>
