@@ -46,6 +46,15 @@ mj: 0
             </div>
         </div>
     </a>
+    
+    <a href="{{ "/study/guides/probability/binomial" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>Binomial Distribution</h3>
+                <p>Probability questions for binomially distributed variables</p>
+            </div>
+        </div>
+    </a>
 
 
 </div>
