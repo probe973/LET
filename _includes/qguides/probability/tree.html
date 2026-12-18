@@ -1,0 +1,216 @@
+A **tree diagram** is a visual display of events, which is particularly useful for showing conditional probabilities.
+
+## Structure
+
+The generic example below shows two events, here called event $A$ and event $B$.
+
+Here each event can have two outcomes, either it occurs or it does not.
+
+### Notation Used
+
+A selection of the notations used on the tree diagram:
+
+- $A$ represents the event $A$ occurred
+- $A'$ represents the event $A$ did not occur
+- The same notation is used to represent B
+- $P(A)$ represents the probability that $A$ occurred
+- $B \vert A$ represents B occurred given that A occurred, note this follows after the A branch on the tree diagram
+- $B \vert A'$ represents B occurred given that A did not occur, note this follows after the A' branch on the tree diagram
+- $A \cap B$ represents both A and B occurred
+- $A' \cap B'$ represents neither A nor B occurred
+
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" style="width: 100%; height: auto; max-width: 820px; display: block;" role="img" aria-labelledby="tree-title tree-desc">
+  <title id="tree-title">Two-Stage Probability Tree Diagram</title>
+  <desc id="tree-desc">A probability tree diagram showing two stages. The first stage splits into events A and A prime with probabilities P(A) and P(A'). From A, the second stage splits into B given A and B prime given A with probabilities P(B|A) and P(B'|A). From A prime, it splits into B given A prime and B prime given A prime with probabilities P(B|A') and P(B'|A'). The four endpoints display the joint events and multiplication rules: A intersect B with P(A ∩ B) = P(A) × P(B | A), A intersect B prime with P(A ∩ B') = P(A) × P(B' | A), A prime intersect B with P(A' ∩ B) = P(A') × P(B | A'), and A prime intersect B prime with P(A' ∩ B') = P(A') × P(B' | A').</desc>
+
+  <style>
+    .branch { stroke: #334155; stroke-width: 2; stroke-linecap: round; }
+    .node-dot { fill: #334155; }
+    .node-label { font-family: system-ui, -apple-system, sans-serif; font-size: 16px; font-weight: 700; fill: #0f172a; }
+    .prob-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; fill: #1e293b; text-anchor: middle; }
+    .endpoint { font-family: system-ui, -apple-system, sans-serif; font-size: 15px; fill: #0f172a; }
+    .endpoint-bold { font-weight: 700; }
+  </style>
+
+  
+  <circle cx="40" cy="210" r="4" class="node-dot" />
+
+  
+  <line x1="40" y1="210" x2="210" y2="110" class="branch" />
+  <line x1="40" y1="210" x2="210" y2="310" class="branch" />
+
+  
+  <text x="115" y="146" class="prob-label">P(A)</text>
+  <text x="115" y="284" class="prob-label">P(A')</text>
+
+  
+  <text x="224" y="115" class="node-label">A</text>
+  <text x="224" y="315" class="node-label">A'</text>
+
+  
+  <line x1="255" y1="110" x2="435" y2="60" class="branch" />
+  <line x1="255" y1="110" x2="435" y2="160" class="branch" />
+
+  
+  <line x1="255" y1="310" x2="435" y2="260" class="branch" />
+  <line x1="255" y1="310" x2="435" y2="360" class="branch" />
+
+  
+  <text x="342" y="72" class="prob-label">P(B|A)</text>
+  <text x="342" y="156" class="prob-label">P(B'|A)</text>
+  <text x="342" y="272" class="prob-label">P(B|A')</text>
+  <text x="342" y="356" class="prob-label">P(B'|A')</text>
+
+  
+  <text x="448" y="65" class="node-label">B|A</text>
+  <text x="448" y="165" class="node-label">B'|A</text>
+  <text x="448" y="265" class="node-label">B|A'</text>
+  <text x="448" y="365" class="node-label">B'|A'</text>
+
+  
+  <text x="515" y="60" class="endpoint">
+    <tspan class="endpoint-bold">A ∩ B</tspan>
+  </text>
+  <text x="515" y="85" class="endpoint">
+    P(A ∩ B) = P(A) × P(B | A)
+  </text>
+  <text x="515" y="160" class="endpoint">
+    <tspan class="endpoint-bold">A ∩ B'</tspan>
+  </text>  
+  <text x="515" y="185" class="endpoint">
+    P(A ∩ B') = P(A) × P(B' | A)
+  </text>
+  <text x="515" y="260" class="endpoint">
+    <tspan class="endpoint-bold">A' ∩ B</tspan>
+  </text>
+  <text x="515" y="285" class="endpoint">
+    P(A' ∩ B) = P(A') × P(B | A')
+  </text>
+  <text x="515" y="360" class="endpoint">
+    <tspan class="endpoint-bold">A' ∩ B'</tspan>
+  </text>
+  <text x="515" y="385" class="endpoint">
+    P(A' ∩ B') = P(A') × P(B' | A')
+  </text>
+</svg>
+
+
+## Example of Use
+
+The probability that a morning bus is late is 0.35.
+
+If the morning bus is late, then the probability I stop for coffee before work is 0.4.
+
+If the morning bus is not late, then the probability I stop for coffee before work is 0.75.
+
+**Create a tree diagram**
+
+Note that the probability of coffee depends on whether the bus is late. This will be the second event in the tree diagram because it is conditional on the first event.
+
+You can use that there are two outcomes for each event, so the complement probability will be 1 minus the probability, e.g. $P(\text{not late}) = 1 - P(\text{late}) = 1 - 0.35 = 0.65$.
+
+As the conditional nature can be seen in the way the tree diagram is drawn, you can write **coffee** to represent **coffee given late**, for example.
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" style="width: 100%; height: auto; max-width: 900px; display: block;" role="img" aria-labelledby="tree-title-ex tree-desc-ex">
+  <title id="tree-title-ex">Two-Stage Probability Tree Diagram Example</title>
+  <desc id="tree-desc-ex">A probability tree diagram showing two stages. The first stage splits into events Late and Not Late with probabilities 0.35 and 0.65. From Late, the second stage splits into Coffee and No Coffee with probabilities 0.4 and 0.6. From Not Late, it splits into Coffee and No Coffee with probabilities 0.75 and 0.25. The four endpoints display the joint events and multiplication rules: Late intersect Coffee with P(Late ∩ Coffee) = 0.35 × 0.4 = 0.14, Late intersect No coffee with P(Late ∩ No coffee) = 0.35 × 0.6 = 0.21, Not late intersect Coffee with P(Not late ∩ Coffee) = 0.65 × 0.75 = 0.4875, and Not late intersect No coffee with P(Not late ∩ No coffee) = 0.65 × 0.25 = 0.1625</desc>
+
+  <style>
+    .branch { stroke: #334155; stroke-width: 2; stroke-linecap: round; }
+    .node-dot { fill: #334155; }
+    .node-label { font-family: system-ui, -apple-system, sans-serif; font-size: 16px; font-weight: 700; fill: #0f172a; }
+    .prob-label { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; fill: #1e293b; text-anchor: middle; }
+    .endpoint { font-family: system-ui, -apple-system, sans-serif; font-size: 15px; fill: #0f172a; }
+    .endpoint-bold { font-weight: 700; }
+  </style>
+
+  
+  <circle cx="40" cy="210" r="4" class="node-dot" />
+
+  
+  <line x1="40" y1="210" x2="210" y2="110" class="branch" />
+  <line x1="40" y1="210" x2="210" y2="310" class="branch" />
+
+  
+  <text x="115" y="146" class="prob-label">0.35</text>
+  <text x="115" y="284" class="prob-label">0.65</text>
+
+  
+  <text x="224" y="115" class="node-label">Late</text>
+  <text x="224" y="315" class="node-label">Not Late</text>
+
+  
+  <line x1="305" y1="110" x2="465" y2="60" class="branch" />
+  <line x1="305" y1="110" x2="465" y2="160" class="branch" />
+
+  
+  <line x1="305" y1="310" x2="465" y2="260" class="branch" />
+  <line x1="305" y1="310" x2="465" y2="360" class="branch" />
+
+  
+  <text x="372" y="72" class="prob-label">0.4</text>
+  <text x="372" y="156" class="prob-label">0.6</text>
+  <text x="372" y="272" class="prob-label">0.75</text>
+  <text x="372" y="356" class="prob-label">0.25</text>
+
+  
+  <text x="478" y="65" class="node-label">Coffee</text>
+  <text x="478" y="165" class="node-label">No Coffee</text>
+  <text x="478" y="265" class="node-label">Coffee</text>
+  <text x="478" y="365" class="node-label">No Coffee</text>
+
+  
+  <text x="575" y="60" class="endpoint">
+    <tspan class="endpoint-bold">Bus late and get coffee</tspan>
+  </text>
+  <text x="575" y="85" class="endpoint">
+    P(Late ∩ Coffee) = 0.35 × 0.4 = 0.14
+  </text>
+  <text x="575" y="160" class="endpoint">
+    <tspan class="endpoint-bold">Bus late and no coffee</tspan>
+  </text>  
+  <text x="575" y="185" class="endpoint">
+    P(Late ∩ No coffee) = 0.35 × 0.6 = 0.21
+  </text>
+  <text x="575" y="260" class="endpoint">
+    <tspan class="endpoint-bold">Not late and get coffee</tspan>
+  </text>
+  <text x="575" y="285" class="endpoint">
+    P(Not late ∩ Coffee) = 0.65 × 0.75 = 0.4875
+  </text>
+  <text x="575" y="360" class="endpoint">
+    <tspan class="endpoint-bold">Not late and no coffee</tspan>
+  </text>
+  <text x="575" y="385" class="endpoint">
+    P(Not late ∩ No coffee) = 0.65 × 0.25 = 0.1625
+  </text>
+</svg>
+
+You can do a sanity check, as the end points should represent all possible scenarios. Therefore they should add up to 1:
+
+$$0.14 + 0.21 + 0.4875 + 0.1625 = 1$$
+
+**What is the probability I get coffee before work?**
+
+There are two possibilities, either I get coffee and the bus is late or I get coffee and the bus isn't late, so:
+
+$$P(\text{Coffee}) = P(\text{Late} \cap \text{Coffee}) + P(\text{Not late} \cap \text{Coffee}) = 0.14 +  0.4875 = 0.6275$$
+
+**Given I have coffee, what is the probability the bus was not late?**
+
+You can use one of two formulas here, and refer to the [probability formulas guide](formula) for help on this.
+
+Either:
+
+$$P(A \vert B) = \frac{P(A \cap B)}{P(B)}$$
+
+$$P(\text{Not late} \vert \text{Coffee}) = \frac{0.4875}{0.6275} = 0.7769 \text{ (4 d.p.)}$$
+
+Or Bayes' Theorem:
+
+$$P(A \vert B) = \frac{P(B \vert A)P(A)}{P(B)}$$
+
+$$P(\text{Not late} \vert \text{Coffee}) = \frac{0.75 \times 0.65}{0.6275} = 0.7769 \text{ (4 d.p.)}$$ 
+
+

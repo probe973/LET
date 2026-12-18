@@ -37,6 +37,15 @@ mj: 0
             </div>
         </div>
     </a>
+    
+    <a href="{{ "/study/guides/probability/tree" | relative_url }}" class="card">
+        <div class="card-content">
+            <div class="card-text">
+                <h3>Tree Diagrams</h3>
+                <p>Using tree diagrams to solve probability questions</p>
+            </div>
+        </div>
+    </a>
 
 
 </div>
