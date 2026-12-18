@@ -1,0 +1,180 @@
+<style>
+kbd {
+  display: inline-block;
+  padding: 0.28em 0.55em;
+  font-size: 0.82em;
+  line-height: 1;
+  border: 1px solid #b4b4b4;
+  border-radius: 0.25em;
+  background: #f7f7f7;
+  box-shadow: 0 1px 0 #b4b4b4;
+  vertical-align: 0.3em;
+  white-space: nowrap;
+}
+</style>
+
+Consider a situation where:
+
+- there is a fixed number of runs of an experiment, call it $n$
+- the probability that a particular event occurs remains the same for each run, call it $p$
+- the only things that can happen are the event occurring (with probability $p$) or the event not occurring (with probability $1-p$)
+- each run is independent of the others
+
+Then we have a **binomial distribution**. If you let $X$ represent the number of times the event of interest occurs, you write:
+
+$$X \sim B(n,p)$$
+
+The probability that the event of interest occurs $x$ times is calculated with the formula:
+
+$$P(X=x) = \binom{n}{x}p^x(1-p)^{n-x}$$
+
+---
+
+## What's Going On?
+
+Let's consider an example.
+
+Suppose there is a game that has a constant chance of winning of 0.2. You play the game 5 times.
+
+So, we have 
+
+- a fixed number of runs, $n=5$
+- two outcomes, win or lose
+- a constant probability of winning, $p=0.2$
+
+You write:
+
+> Let W = "number of wins"
+
+> $W \sim B(5,0.2)$
+
+
+### Combinations
+
+Let's first talk about $\binom{n}{x}$. This represents the number of ways of choosing $x$ items from a set of $n$ items. It is pronounced '$n$ choose $x$'. 
+
+So, let's see how many ways we can choose 2 items from a list of 5. Let c represent chosen and o represent not chosen.
+
+We could have:
+
+> c c o o o
+
+However, there are other ways in which they can be chosen:
+
+> c o c o o
+
+> c o o c o
+
+> c o o o c
+
+> o c c o o
+
+> o c o c o
+
+> o c o o c
+
+> o o c c o
+
+> o o c o c
+
+> o o o c c
+
+A total of 10 ways. Therefore:
+
+$$ \binom{5}{2} = 10$$
+
+On most scientific calculators you will find a button, or the 2nd function of a button, that looks like <kbd>nCr</kbd>. You would use it like:
+
+> 5 <kbd>nCr</kbd> 2
+
+### Using the Formula to Calculate Probabilities
+
+**What is the probability of exactly 2 wins?**
+
+So you are looking to calculate $P(W=2)$ for $W \sim B(5,0.2)$
+
+It could be that you 
+
+> Win Win Lose Lose Lose
+
+So the probability of this would be
+
+> $0.2 \times 0.2 \times 0.8 \times 0.8 \times 0.8 = 0.2^2 \times (1-0.2)^3$
+
+2 wins, 3 losses, probability of win = 0.2, probability of loss = 0.8.
+
+You know from the combination section above that there are 10 different ways you could have 2 wins from the 5 events. So this would need to be multiplied by 10. Therefore:
+
+$$P(W=2)=\binom{5}{2} \times 0.2^2 \times (1-0.2)^3 = 0.2048$$
+
+**What is the probability of winning on fewer than 2 occasions?**
+
+Here you want $P(W < 2)$.
+
+This means winning 0 times or 1 time.
+
+> $P(W<2)=P(W=0)+P(W=1)$
+
+Calculate both of these results separately and add them together:
+
+$$P(W<2) = \binom{5}{0} \times 0.2^0 \times (1-0.2)^5 + \binom{5}{1} \times 0.2^1 \times (1-0.2)^4 = 0.737 \text{ (3 d.p.)}$$
+
+**What is the probability of winning on 4 or fewer occasions?**
+
+So you want 
+
+$$P(W \leq 4) = P(W=0)+P(W=1)+P(W=2)+P(W=3)+P(W=4)$$
+
+This calculation would work fine, but it would be more efficient to work out the opposite, and subtract the answer from 1:
+
+$$P(W \leq 4) = 1 - P(W > 4) = 1 - P(W=5)$$
+
+$$P(W \leq 4) = 1 - \left( \binom{5}{5} \times 0.2^5 \times (1-0.2)^0 \right) = 0.9997 \text{ (4 d.p.)}$$
+
+---
+
+## Mean, Variance, and Standard Deviation of a Binomial Distribution
+
+For the binomial distribution
+
+$$X \sim B(n,p)$$
+
+The **mean**, $\mu$, is a measure of average. It can be calculated using the formula:
+
+$$\mu = np$$
+
+**Variance**, $\sigma^2$, and **standard deviation**, $\sigma$, are measures of dispersion (spread) and can be calculated using the formulae:
+
+$$ \sigma^2 = np(1-p) $$
+
+$$ \sigma = \sqrt{\text{variance}} = \sqrt{np(1-p)}$$
+
+You may also see $E[X]$ (the expected value of $X$) to represent the mean and $\text{Var}[X]$ to represent the variance.
+
+---
+
+### Example
+
+A really poor coffee machine vends properly only 75% of the time. I am about to order 10 coffees.
+
+**What is the expected number of properly vended coffees?**
+
+Here, letting C = "number of correctly vended coffees", you have:
+
+$$C \sim B(10,0.75)$$
+
+The **expected number of properly vended coffees** is asking for the *mean*:
+
+$$E[C] = \mu = 10 \times 0.75 = 7.5$$
+
+**What is the variance of the distribution of correctly vended drinks?**
+
+$$\sigma^2 = 10 \times 0.75 \times 0.25 = 1.875$$
+
+**What is the probability of getting more than the expected number of coffees vended correctly?**
+
+You are being asked $P(C > E[C])$
+
+$$P(C > E[C]) = P(C > 7.5) = P(C = 8) + P(C = 9) + P(C = 10)$$
+
+$$ = \binom{10}{8} \times 0.75^8 \times 0.25^2 + \binom{10}{9} \times 0.75^9 \times 0.25^1 + \binom{10}{10} \times 0.75^{10} \times 0.25^0 = 0.526 \text{ (3 d.p.)}$$ 
